@@ -1,0 +1,419 @@
+/* Joymen Rebello's portfolio, desktop edition.
+   One state machine drives the intro (boot -> welcome -> desktop), the tray balloon and the
+   Career.pps slideshow; a small window manager runs the desktop. html[data-state] tells the CSS
+   which overlay to show. Every delay goes through after(), which honours pause reasons (a hidden
+   tab, a phone held upright) and window.XP_TIME_SCALE (used by the checks in site-tools/). */
+(function () {
+  "use strict";
+
+  var doc = document, root = doc.documentElement;
+  var SCALE = typeof window.XP_TIME_SCALE === "number" ? window.XP_TIME_SCALE : 1;
+  var REDUCED = window.XP_REDUCED_MOTION === true ||
+    (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (REDUCED) root.classList.add("reduce-motion");
+
+  function $(sel, el) { return (el || doc).querySelector(sel); }
+  function $$(sel, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(sel)); }
+  function emit(name, detail) { doc.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); }
+
+  var XP = window.XP = {};
+  XP.navigate = function (url) { window.location.href = url; };
+
+  /* ---------- pausable timers ---------- */
+  var pauses = {}, pauseCount = 0, seq = 0, timers = {};
+
+  function arm(t) {
+    t.t0 = performance.now();
+    t.h = setTimeout(function () { delete timers[t.id]; t.fn(); }, Math.max(0, t.left));
+  }
+  function freeze(t) {
+    if (!t.h) return;
+    clearTimeout(t.h);
+    t.h = 0;
+    t.left -= performance.now() - t.t0;
+  }
+  // after(ms, fn, tag): ms is scaled by XP_TIME_SCALE unless raw is true.
+  function after(ms, fn, tag, raw) {
+    var t = { id: ++seq, left: raw ? ms : ms * SCALE, fn: fn, tag: tag || "", h: 0, t0: 0 };
+    timers[t.id] = t;
+    if (!pauseCount) arm(t);
+    return {
+      cancel: function () { cancelTimer(t.id); },
+      remaining: function () { return t.h ? t.left - (performance.now() - t.t0) : t.left; }
+    };
+  }
+  function cancelTimer(id) {
+    var t = timers[id];
+    if (!t) return;
+    clearTimeout(t.h);
+    delete timers[id];
+  }
+  function cancelTag(tag) {
+    Object.keys(timers).forEach(function (id) { if (timers[id].tag === tag) cancelTimer(id); });
+  }
+  XP.pause = function (reason) {
+    if (pauses[reason]) return;
+    pauses[reason] = true;
+    pauseCount += 1;
+    if (pauseCount === 1) {
+      Object.keys(timers).forEach(function (id) { freeze(timers[id]); });
+      root.classList.add("is-paused");
+      emit("xp:pause", { reason: reason });
+    }
+  };
+  XP.resume = function (reason) {
+    if (!pauses[reason]) return;
+    delete pauses[reason];
+    pauseCount -= 1;
+    if (pauseCount === 0) {
+      Object.keys(timers).forEach(function (id) { arm(timers[id]); });
+      root.classList.remove("is-paused");
+      emit("xp:resume", { reason: reason });
+    }
+  };
+  XP.isPaused = function () { return pauseCount > 0; };
+
+  doc.addEventListener("visibilitychange", function () {
+    if (doc.visibilityState === "hidden") XP.pause("hidden"); else XP.resume("hidden");
+  });
+
+  /* ---------- state ---------- */
+  var state = root.getAttribute("data-state") || "boot";
+  XP.state = state;
+  function setState(s) {
+    if (state === s) return;
+    state = s;
+    XP.state = s;
+    root.setAttribute("data-state", s);
+    emit("xp:state", { state: s });
+  }
+
+  /* ---------- windows ---------- */
+  var layer = $("#windows"), tasks = $("#tasks"), zTop = 10, openers = {};
+
+  function small() { return window.innerWidth < 900 || window.innerHeight < 520; }
+  function isOpen(w) { return w.classList.contains("is-open"); }
+  function title(w) { var t = $(".win-title", w); return t ? t.textContent.trim() : w.id; }
+
+  function rectOf(w) {
+    return { left: w.offsetLeft, top: w.offsetTop, width: w.offsetWidth, height: w.offsetHeight };
+  }
+  function setRect(w, r) {
+    w.style.left = Math.round(r.left) + "px";
+    w.style.top = Math.round(r.top) + "px";
+    w.style.width = Math.round(r.width) + "px";
+    w.style.height = Math.round(r.height) + "px";
+  }
+  function placeWindow(w) {
+    var W = layer.clientWidth, H = layer.clientHeight;
+    var n = $$(".win.is-open", layer).length - 1;
+    var width = Math.min(+w.getAttribute("data-w") || 640, W - 130);
+    var height = Math.min(Math.max(260, Math.round((+w.getAttribute("data-h") || 0.7) * H)), H - 16);
+    var left = Math.round((W - width) / 2) + 40 + n * 26;
+    var top = Math.round((H - height) / 2) - 8 + n * 24;
+    left = Math.max(110, Math.min(left, W - width - 10));
+    top = Math.max(8, Math.min(top, H - height - 8));
+    setRect(w, { left: left, top: top, width: width, height: height });
+    if (small()) setMax(w, true);
+  }
+  function setMax(w, on) {
+    if (on && !w.classList.contains("is-max")) {
+      if (!small() || w.style.width) w.setAttribute("data-rect", JSON.stringify(rectOf(w)));
+      w.classList.add("is-max");
+    } else if (!on && w.classList.contains("is-max")) {
+      w.classList.remove("is-max");
+      var saved = w.getAttribute("data-rect");
+      if (saved) setRect(w, JSON.parse(saved));
+    }
+    var btn = $(".win-max", w);
+    if (btn) btn.setAttribute("aria-label", on ? "Restore" : "Maximise");
+  }
+
+  function addTask(w) {
+    var li = doc.createElement("li");
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.className = "task";
+    b.setAttribute("data-win", w.id);
+    b.innerHTML = '<svg aria-hidden="true"><use href="#' + (w.getAttribute("data-icon") || "i-app") + '"/></svg><span></span>';
+    b.lastChild.textContent = title(w);
+    li.appendChild(b);
+    tasks.appendChild(li);
+  }
+  function taskFor(id) { return $('.task[data-win="' + id + '"]'); }
+  function syncTasks() {
+    $$(".task", tasks).forEach(function (b) {
+      var w = doc.getElementById(b.getAttribute("data-win"));
+      var on = !!w && w.classList.contains("is-active") && !w.classList.contains("is-min");
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function focusWindow(id, moveFocus) {
+    var w = doc.getElementById(id);
+    if (!w || !isOpen(w)) return;
+    $$(".win.is-active", layer).forEach(function (x) { if (x !== w) x.classList.remove("is-active"); });
+    w.classList.add("is-active");
+    w.classList.remove("is-min");
+    w.style.zIndex = String(++zTop);
+    syncTasks();
+    if (moveFocus && !w.contains(doc.activeElement)) {
+      if (!w.hasAttribute("tabindex")) w.setAttribute("tabindex", "-1");
+      w.focus({ preventScroll: true });
+    }
+  }
+  function topWindow(except) {
+    var best = null;
+    $$(".win.is-open", layer).forEach(function (w) {
+      if (w === except || w.classList.contains("is-min")) return;
+      if (!best || (+w.style.zIndex || 0) > (+best.style.zIndex || 0)) best = w;
+    });
+    return best;
+  }
+
+  function openWindow(id, opener) {
+    var w = doc.getElementById(id);
+    if (!w) return;
+    if (opener) openers[id] = opener;
+    if (!isOpen(w)) {
+      w.classList.add("is-open");
+      w.classList.remove("is-min");
+      placeWindow(w);
+      addTask(w);
+      if (!REDUCED) {
+        w.classList.add("is-opening");
+        var done = function () { w.classList.remove("is-opening"); w.removeEventListener("animationend", done); };
+        w.addEventListener("animationend", done);
+        setTimeout(done, 260);
+      }
+      emit("xp:open", { id: id });
+    }
+    focusWindow(id, true);
+  }
+  function closeWindow(id) {
+    var w = doc.getElementById(id);
+    if (!w || !isOpen(w)) return;
+    var hadFocus = w.contains(doc.activeElement) || doc.activeElement === doc.body;
+    w.classList.remove("is-open", "is-active", "is-min", "is-max");
+    w.removeAttribute("data-rect");
+    var t = taskFor(id);
+    if (t) t.parentNode.remove();
+    var next = topWindow(w);
+    if (next) focusWindow(next.id, false);
+    syncTasks();
+    if (hadFocus) {
+      var back = openers[id];
+      if (back && doc.contains(back) && back.offsetParent !== null) back.focus({ preventScroll: true });
+      else if (next) focusWindow(next.id, true);
+      else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); }
+    }
+    delete openers[id];
+    emit("xp:close", { id: id });
+  }
+  function minimize(id) {
+    var w = doc.getElementById(id);
+    if (!w || !isOpen(w)) return;
+    var hadFocus = w.contains(doc.activeElement);
+    w.classList.remove("is-opening");
+    w.classList.add("is-min");
+    w.classList.remove("is-active");
+    var next = topWindow(w);
+    if (next) focusWindow(next.id, false);
+    syncTasks();
+    var t = taskFor(id);
+    if (t && (hadFocus || doc.activeElement === doc.body)) t.focus({ preventScroll: true });
+  }
+  function toggleMax(id) {
+    var w = doc.getElementById(id);
+    if (!w || !isOpen(w)) return;
+    setMax(w, !w.classList.contains("is-max"));
+    focusWindow(id, false);
+  }
+  function closeAll() { $$(".win.is-open", layer).forEach(function (w) { closeWindow(w.id); }); }
+
+  XP.openWindow = function (id) { openWindow(id); };
+  XP.closeWindow = closeWindow;
+  XP.minimize = minimize;
+  XP.focusWindow = function (id) { focusWindow(id, true); };
+  XP.toggleMax = toggleMax;
+
+  // pressing anywhere on a window brings it to the front
+  layer.addEventListener("pointerdown", function (e) {
+    var w = e.target.closest && e.target.closest(".win");
+    if (w) focusWindow(w.id, false);
+  });
+
+  // drag by the title bar; double-click it to maximise
+  var drag = null;
+  layer.addEventListener("pointerdown", function (e) {
+    var bar = e.target.closest && e.target.closest(".win-bar");
+    if (!bar || e.target.closest("button") || (e.button !== undefined && e.button > 0)) return;
+    var w = bar.closest(".win");
+    if (w.classList.contains("is-max")) return;
+    drag = { w: w, id: e.pointerId, x: e.clientX, y: e.clientY, left: w.offsetLeft, top: w.offsetTop };
+    try { bar.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events have no capture */ }
+    e.preventDefault();
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag || (drag.id !== undefined && e.pointerId !== drag.id)) return;
+    var W = layer.clientWidth, H = layer.clientHeight, w = drag.w;
+    var left = drag.left + (e.clientX - drag.x), top = drag.top + (e.clientY - drag.y);
+    left = Math.max(80 - w.offsetWidth, Math.min(left, W - 80));
+    top = Math.max(0, Math.min(top, H - 30));
+    w.style.left = Math.round(left) + "px";
+    w.style.top = Math.round(top) + "px";
+  });
+  function endDrag(e) { if (drag && (drag.id === undefined || e.pointerId === drag.id)) drag = null; }
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  layer.addEventListener("dblclick", function (e) {
+    var bar = e.target.closest && e.target.closest(".win-bar");
+    if (!bar || e.target.closest("button")) return;
+    toggleMax(bar.closest(".win").id);
+  });
+
+  // keep floating windows inside the desktop when the screen changes size
+  window.addEventListener("resize", function () {
+    var W = layer.clientWidth, H = layer.clientHeight;
+    $$(".win.is-open", layer).forEach(function (w) {
+      if (small() && !w.classList.contains("is-max")) { setMax(w, true); return; }
+      if (w.classList.contains("is-max")) return;
+      var r = rectOf(w);
+      r.width = Math.min(r.width, W);
+      r.height = Math.min(r.height, H);
+      r.left = Math.max(0, Math.min(r.left, W - r.width));
+      r.top = Math.max(0, Math.min(r.top, H - r.height));
+      setRect(w, r);
+    });
+  });
+
+  /* ---------- Start menu ---------- */
+  var startBtn = $("#start-btn"), startMenu = $("#start-menu");
+  function openStart() {
+    startMenu.hidden = false;
+    startBtn.setAttribute("aria-expanded", "true");
+    var first = $("button, a", startMenu);
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closeStart(focusButton) {
+    if (startMenu.hidden) return;
+    startMenu.hidden = true;
+    startBtn.setAttribute("aria-expanded", "false");
+    if (focusButton) startBtn.focus({ preventScroll: true });
+  }
+  XP.openStart = openStart;
+  XP.closeStart = closeStart;
+  startBtn.addEventListener("click", function () { if (startMenu.hidden) openStart(); else closeStart(true); });
+  doc.addEventListener("pointerdown", function (e) {
+    if (!startMenu.hidden && !startMenu.contains(e.target) && !startBtn.contains(e.target)) closeStart(false);
+  });
+
+  /* ---------- actions (icons, menus, tiles, buttons) ---------- */
+  var actions = {};
+  doc.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-open], [data-action], .task, .win-btn, [data-doc], [data-mail]");
+    var inStart = e.target.closest && e.target.closest("#start-menu");
+    if (inStart && e.target.closest("a, button")) closeStart(false);
+    if (!el) return;
+    if (el.hasAttribute("data-open")) { openWindow(el.getAttribute("data-open"), inStart ? startBtn : el); return; }
+    if (el.hasAttribute("data-action")) {
+      var fn = actions[el.getAttribute("data-action")];
+      if (fn) fn(el);
+      return;
+    }
+    if (el.classList.contains("task")) {
+      var id = el.getAttribute("data-win"), w = doc.getElementById(id);
+      if (w.classList.contains("is-min")) focusWindow(id, true);
+      else if (w.classList.contains("is-active")) minimize(id);
+      else focusWindow(id, true);
+      return;
+    }
+    if (el.classList.contains("win-btn")) {
+      var win = el.closest(".win");
+      if (el.classList.contains("win-close")) closeWindow(win.id);
+      else if (el.classList.contains("win-min")) minimize(win.id);
+      else toggleMax(win.id);
+      return;
+    }
+    if (el.getAttribute("data-doc") === "print") { printResume(); return; }
+    if (el.getAttribute("data-mail") === "send") sendMail();
+  });
+
+  /* ---------- keyboard: Esc closes the innermost thing ---------- */
+  doc.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!startMenu.hidden) { closeStart(true); e.preventDefault(); return; }
+    if (actions.escape && actions.escape(e)) return;
+    var w = e.target.closest && e.target.closest(".win.is-open");
+    if (w) { closeWindow(w.id); e.preventDefault(); }
+  });
+
+  /* ---------- résumé document ---------- */
+  var frame = $(".doc-frame"), docError = $(".doc-error");
+  function frameLoaded() {
+    try {
+      var d = frame.contentDocument;
+      return !!(d && d.body && /Joymen Rebello/.test(d.body.textContent));
+    } catch (err) { return true; } // a cross-origin document still rendered something
+  }
+  function checkFrame() { docError.hidden = frameLoaded(); }
+  if (frame) {
+    frame.addEventListener("load", checkFrame);
+    setTimeout(function () { if (!frameLoaded()) docError.hidden = false; }, 8000);
+    var zoom = $('[data-doc="zoom"]');
+    if (zoom) zoom.addEventListener("change", function () {
+      try { frame.contentWindow.postMessage({ xpZoom: zoom.value }, window.location.origin); } catch (err) { /* ignore */ }
+    });
+  }
+  function printResume() {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch (err) { XP.navigate("../Joymen_Rebello_Resume.pdf"); }
+  }
+
+  /* ---------- contact ---------- */
+  function sendMail() {
+    var subject = $("#mail-subject").value.trim() || "Hello from your portfolio";
+    var body = $("#mail-body").value;
+    XP.navigate("mailto:rjoymen@gmail.com?subject=" + encodeURIComponent(subject) +
+      (body ? "&body=" + encodeURIComponent(body) : ""));
+  }
+  var mailForm = $('[data-mail="form"]');
+  if (mailForm) mailForm.addEventListener("submit", function (e) { e.preventDefault(); sendMail(); });
+
+  /* ---------- clock ---------- */
+  var clock = $("#clock");
+  function tickClock() {
+    clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  /* ---------- intro and desktop arrival ---------- */
+  var INTRO_KEY = "xp-intro-done";
+  function seen() { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (err) { return false; } }
+  function markSeen() { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (err) { /* private mode */ } }
+
+  function arriveDesktop(quiet) {
+    cancelTag("intro");
+    setState("desktop");
+    markSeen();
+    openWindow("win-resume");
+    if (!quiet && XP.scheduleBalloon) XP.scheduleBalloon();
+  }
+  XP._after = after;
+  XP._cancelTag = cancelTag;
+  XP._setState = setState;
+  XP._arrive = arriveDesktop;
+  XP._actions = actions;
+  XP._closeAll = closeAll;
+
+  function init() {
+    if (seen()) arriveDesktop(true);
+    else if (XP.startIntro) XP.startIntro();
+    else arriveDesktop(false);
+  }
+  XP._init = init;
+  // later sections (intro, balloon, slideshow, rotate) attach before init runs
+  setTimeout(init, 0);
+})();

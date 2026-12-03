@@ -114,8 +114,12 @@ a { color: var(--link); }
   pointer-events: auto;
 }
 .win.is-open { display: flex; }
+.win:focus, .win:focus-visible { outline: none; } /* the active title bar marks the focused window */
 .win.is-min { display: none; }
-.win.is-max { border-radius: 0; box-shadow: none; }
+.win.is-max {
+  left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  border-radius: 0; box-shadow: none;
+}
 .win:not(.is-active) { background: var(--title-inactive); }
 .win.is-opening { animation: win-in .16s ease-out; }
 @keyframes win-in { from { opacity: 0; transform: scale(.96); } }
