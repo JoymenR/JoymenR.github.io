@@ -31,9 +31,9 @@ const GREETINGS = [
   const HOLD_MS = 2300;
   const FADE_MS = 400;
   const BAR_STEP = 8; // CSS pixels per bar
-  const LIT = "#e3a21a";
-  const DIM = "rgba(168, 195, 193, 0.32)";
-  const HEAD = "rgba(238, 242, 239, 0.7)";
+  const LIT = "#f2a900"; // --marigold
+  const DIM = "rgba(156, 168, 190, 0.3)"; // --muted
+  const HEAD = "rgba(255, 255, 255, 0.7)";
 
   let index = Math.max(0, GREETINGS.findIndex((g) => g.lang === word.lang));
   let envelope = [];
@@ -287,3 +287,12 @@ const GREETINGS = [
     }, 120);
   });
 })();
+
+// Projects: the title row is a button that shows or hides the details below the tags.
+// Closed panels are hidden by CSS only when the "js" class is set, so without script they all show.
+for (const toggle of document.querySelectorAll(".proj-toggle")) {
+  toggle.addEventListener("click", () => {
+    const open = toggle.closest(".proj").classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+}
