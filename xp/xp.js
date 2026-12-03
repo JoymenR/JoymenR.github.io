@@ -80,11 +80,18 @@
   /* ---------- state ---------- */
   var state = root.getAttribute("data-state") || "boot";
   XP.state = state;
+  // phones held upright see the rotate prompt; everything behind it waits
+  var uprightMq = window.matchMedia ? matchMedia("(orientation: portrait) and (max-width: 760px)") : null;
+  function upright() { return !!(uprightMq && uprightMq.matches); }
   function syncInert() {
-    var covered = state !== "desktop";
+    var up = upright(), covered = state !== "desktop" || up;
     ["desktop", "taskbar", "balloon", "start-menu"].forEach(function (id) {
       var el = doc.getElementById(id);
       if (el) el.inert = covered;
+    });
+    ["boot", "welcome", "show", "show-end"].forEach(function (id) {
+      var el = doc.getElementById(id);
+      if (el) el.inert = up;
     });
   }
   function setState(s) {
@@ -659,12 +666,39 @@
   }
   if (!root.requestFullscreen && fullBtn) fullBtn.hidden = true;
 
+  /* ---------- phones: turn sideways to start ---------- */
+  var rotateMe = $("#rotate-me"), rotateErr = $("#rotate-error");
+  function syncRotate() {
+    if (upright()) XP.pause("rotate"); else XP.resume("rotate");
+    syncInert();
+    if (state === "show") fitStage();
+  }
+  if (uprightMq) {
+    if (uprightMq.addEventListener) uprightMq.addEventListener("change", syncRotate);
+    else if (uprightMq.addListener) uprightMq.addListener(syncRotate);
+  }
+  window.addEventListener("resize", syncRotate);
+  window.addEventListener("orientationchange", syncRotate);
+  var canLock = !!(root.requestFullscreen && window.screen && screen.orientation && typeof screen.orientation.lock === "function");
+  if (rotateMe && canLock) {
+    rotateMe.hidden = false;
+    rotateMe.addEventListener("click", function () {
+      rotateErr.hidden = true;
+      root.requestFullscreen({ navigationUI: "hide" })
+        .then(function () { return screen.orientation.lock("landscape"); })
+        .catch(function () {
+          rotateErr.textContent = "Your browser can't turn the screen for you. Turn your phone sideways instead.";
+          rotateErr.hidden = false;
+        });
+    });
+  }
+
   XP._after = after;
   XP._cancelTag = cancelTag;
   XP._setState = setState;
 
   /* ---------- start ---------- */
-  syncInert();
+  syncRotate();
   if (seen()) arriveDesktop(true);
   else startIntro();
 })();
