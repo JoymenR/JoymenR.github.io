@@ -170,7 +170,6 @@ if (window.caches) {
     const g = GREETINGS[i];
     word.textContent = g.word;
     word.lang = g.lang;
-    word.style.opacity = "1";
     buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
     size();
   }
@@ -198,8 +197,10 @@ if (window.caches) {
         phaseStart = now;
       }
     } else {
+      // Erase right to left with the same mask that wrote the word in. (Fading the
+      // whole word's opacity would dim it below a readable contrast.)
       const p = Math.min(1, t / FADE_MS);
-      word.style.opacity = String(1 - p);
+      reveal(1 - p);
       draw(1, now, 1 - p, "hold");
       if (p === 1) {
         show((index + 1) % GREETINGS.length);
@@ -226,7 +227,6 @@ if (window.caches) {
     cancelAnimationFrame(frame);
     frame = 0;
     if (ready) draw(1, 0, 1, "still");
-    word.style.opacity = "1";
     reveal(1);
   }
 
