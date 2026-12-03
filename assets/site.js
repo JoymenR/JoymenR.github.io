@@ -16,15 +16,6 @@ const GREETINGS = [
 
 document.documentElement.classList.replace("no-js", "js");
 
-// The previous version of this site registered a caching service worker.
-// service-worker.js removes it; this also cleans up anything left behind.
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
-}
-if (window.caches) {
-  caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
-}
-
 // The hero "speaks" each greeting: a waveform plays while the word wipes in,
 // like speech turning into text. Language buttons replay any of them.
 (() => {
