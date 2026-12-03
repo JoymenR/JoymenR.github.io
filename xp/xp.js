@@ -341,10 +341,13 @@
   });
 
   /* ---------- keyboard: Esc closes the innermost thing ---------- */
+  var escapers = []; // each returns true when it handled Esc (intro skip, slideshow end)
   doc.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!startMenu.hidden) { closeStart(true); e.preventDefault(); return; }
-    if (actions.escape && actions.escape(e)) return;
+    for (var i = 0; i < escapers.length; i++) {
+      if (escapers[i](e)) { e.preventDefault(); return; }
+    }
     var w = e.target.closest && e.target.closest(".win.is-open");
     if (w) { closeWindow(w.id); e.preventDefault(); }
   });
@@ -389,31 +392,97 @@
   tickClock();
   setInterval(tickClock, 15000);
 
-  /* ---------- intro and desktop arrival ---------- */
+  /* ---------- intro: boot -> welcome -> desktop ---------- */
   var INTRO_KEY = "xp-intro-done";
   function seen() { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (err) { return false; } }
   function markSeen() { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (err) { /* private mode */ } }
 
   function arriveDesktop(quiet) {
     cancelTag("intro");
+    var already = state === "desktop";
     setState("desktop");
     markSeen();
     openWindow("win-resume");
-    if (!quiet && XP.scheduleBalloon) XP.scheduleBalloon();
+    if (!quiet && !already) scheduleBalloon();
   }
+  function startIntro() {
+    cancelTag("intro");
+    hideBalloon();
+    setState("boot");
+    after(REDUCED ? 1000 : 3200, function () {
+      setState("welcome");
+      after(REDUCED ? 500 : 1300, function () { arriveDesktop(false); }, "intro");
+    }, "intro");
+  }
+  function skipIntro() {
+    if (state !== "boot" && state !== "welcome") return false;
+    arriveDesktop(false);
+    return true;
+  }
+  XP.startIntro = startIntro;
+  XP.restartIntro = function () {
+    closeStart(false);
+    if (XP.show && (state === "show" || state === "end")) XP.show.end(true);
+    closeAll();
+    startIntro();
+  };
+  actions.skip = skipIntro;
+  actions.restart = function () { XP.restartIntro(); };
+  escapers.push(function () { return skipIntro(); });
+
+  /* ---------- tray balloon: "Career.pps starts in 5 seconds" ---------- */
+  var balloon = $("#balloon"), balloonCount = $(".balloon-count", balloon), count = 0;
+  function scheduleBalloon() {
+    cancelTag("balloon");
+    after(7000, showBalloon, "balloon");
+  }
+  function showBalloon() {
+    if (state !== "desktop") return;
+    count = 5;
+    balloonCount.textContent = String(count);
+    balloon.hidden = false;
+    if (!REDUCED) {
+      balloon.classList.remove("is-showing");
+      void balloon.offsetWidth;
+      balloon.classList.add("is-showing");
+    }
+    after(1000, countDown, "balloon");
+  }
+  function countDown() {
+    count -= 1;
+    if (count <= 0) {
+      hideBalloon();
+      if (XP.startShow) XP.startShow();
+      return;
+    }
+    balloonCount.textContent = String(count);
+    after(1000, countDown, "balloon");
+  }
+  function hideBalloon() {
+    cancelTag("balloon");
+    var hadFocus = balloon.contains(doc.activeElement);
+    balloon.hidden = true;
+    balloon.classList.remove("is-showing");
+    if (hadFocus) {
+      var w = topWindow();
+      if (w) focusWindow(w.id, true); else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); }
+    }
+  }
+  XP.scheduleBalloon = scheduleBalloon;
+  XP.hideBalloon = hideBalloon;
+  balloon.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-balloon]");
+    if (!b) return;
+    var now = b.getAttribute("data-balloon") === "now";
+    hideBalloon();
+    if (now && XP.startShow) XP.startShow();
+  });
+
   XP._after = after;
   XP._cancelTag = cancelTag;
   XP._setState = setState;
-  XP._arrive = arriveDesktop;
-  XP._actions = actions;
-  XP._closeAll = closeAll;
 
-  function init() {
-    if (seen()) arriveDesktop(true);
-    else if (XP.startIntro) XP.startIntro();
-    else arriveDesktop(false);
-  }
-  XP._init = init;
-  // later sections (intro, balloon, slideshow, rotate) attach before init runs
-  setTimeout(init, 0);
+  /* ---------- start ---------- */
+  if (seen()) arriveDesktop(true);
+  else startIntro();
 })();
