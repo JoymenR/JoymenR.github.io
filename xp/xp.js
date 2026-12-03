@@ -80,11 +80,19 @@
   /* ---------- state ---------- */
   var state = root.getAttribute("data-state") || "boot";
   XP.state = state;
+  function syncInert() {
+    var covered = state !== "desktop";
+    ["desktop", "taskbar", "balloon", "start-menu"].forEach(function (id) {
+      var el = doc.getElementById(id);
+      if (el) el.inert = covered;
+    });
+  }
   function setState(s) {
     if (state === s) return;
     state = s;
     XP.state = s;
     root.setAttribute("data-state", s);
+    syncInert();
     emit("xp:state", { state: s });
   }
 
@@ -478,11 +486,185 @@
     if (now && XP.startShow) XP.startShow();
   });
 
+  /* ---------- Career.pps slideshow ---------- */
+  var show = $("#show"), stage = $(".stage", show), slides = $$(".slide", show), endScreen = $("#show-end");
+  var live = $("#show-live"), counter = $(".stage-count", show), timerBar = $(".show-timer", show);
+  var toggleBtn = $('[data-show="toggle"]', show), fullBtn = $('[data-show="full"]', show);
+  var TRANSITIONS = { wipe: "tr-wipe", box: "tr-box", dissolve: "tr-dissolve", push: "tr-push" };
+  var TR_CLASSES = ["tr-wipe", "tr-box", "tr-dissolve", "tr-push"];
+  var cur = -1, advance = null, held = null, userPaused = false, uiTimer = 0, leaveTimer = 0;
+
+  function words(el) { return (el.textContent.match(/\S+/g) || []).length; }
+  function slideMs(slide) { return Math.max(6000, Math.min(12000, words(slide) * 230 + 2500)); }
+  function fitStage() {
+    var sc = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.setProperty("--stage-scale", sc.toFixed(4));
+  }
+  window.addEventListener("resize", fitStage);
+
+  function restartTimerBar(ms) {
+    timerBar.classList.remove("is-running");
+    timerBar.style.setProperty("--slide-ms", Math.round(ms) + "ms");
+    void timerBar.offsetWidth;
+    timerBar.classList.add("is-running");
+  }
+  function schedule() {
+    if (advance) advance.cancel();
+    advance = null;
+    held = null;
+    var ms = slideMs(slides[cur]);
+    restartTimerBar(ms * SCALE);
+    if (userPaused) { held = ms * SCALE; return; }
+    advance = after(ms, function () { go(cur + 1); }, "show");
+  }
+  function go(n) {
+    if (n >= slides.length) { finish(); return; }
+    n = Math.max(0, n);
+    if (n === cur) return;
+    var prev = cur >= 0 ? slides[cur] : null, next = slides[n];
+    clearTimeout(leaveTimer);
+    slides.forEach(function (sl) {
+      sl.classList.remove("is-leaving", "is-building");
+      TR_CLASSES.forEach(function (c) { sl.classList.remove(c); });
+      if (sl !== next) sl.classList.remove("is-current");
+    });
+    next.classList.add("is-current");
+    if (!REDUCED) {
+      if (prev) {
+        prev.classList.add("is-leaving");
+        next.classList.add(TRANSITIONS[next.getAttribute("data-tr")] || "tr-dissolve");
+        leaveTimer = setTimeout(function () { prev.classList.remove("is-leaving"); }, 750);
+      }
+      $$(".s-points li, .s-metrics li, .s-role, .s-skills dl > div, .s-contact li", next).forEach(function (el, i) {
+        el.style.setProperty("--i", i);
+      });
+      void next.offsetWidth;
+      next.classList.add("is-building");
+    }
+    slides.forEach(function (sl, i) { sl.setAttribute("aria-hidden", i === n ? "false" : "true"); });
+    cur = n;
+    XP.show.index = n;
+    counter.textContent = (n + 1) + " / " + slides.length;
+    live.textContent = "Slide " + (n + 1) + " of " + slides.length + ": " + $("h2", next).textContent.trim();
+    schedule();
+  }
+  function setUserPaused(on) {
+    if (on === userPaused) return;
+    userPaused = on;
+    show.classList.toggle("is-paused", on);
+    toggleBtn.setAttribute("aria-label", on ? "Play" : "Pause");
+    toggleBtn.firstElementChild.textContent = on ? "▶" : "❚❚";
+    if (on) {
+      if (advance) { held = advance.remaining(); advance.cancel(); advance = null; }
+    } else if (cur >= 0) {
+      var ms = held != null ? held : slideMs(slides[cur]) * SCALE;
+      held = null;
+      advance = after(ms, function () { go(cur + 1); }, "show", true);
+    }
+  }
+  function flashUi() {
+    show.classList.add("show-ui");
+    clearTimeout(uiTimer);
+    uiTimer = setTimeout(function () { show.classList.remove("show-ui"); }, 2600);
+  }
+  function startShow(from) {
+    if (state === "boot" || state === "welcome") cancelTag("intro");
+    hideBalloon();
+    closeStart(false);
+    setUserPaused(false);
+    cur = -1;
+    setState("show");
+    fitStage();
+    go(from || 0);
+    show.focus({ preventScroll: true });
+    flashUi();
+  }
+  function finish() {
+    if (advance) advance.cancel();
+    advance = null;
+    cancelTag("show");
+    setState("end");
+    endScreen.focus({ preventScroll: true });
+  }
+  function endShow(silent) {
+    if (advance) advance.cancel();
+    advance = null;
+    held = null;
+    cancelTag("show");
+    clearTimeout(leaveTimer);
+    slides.forEach(function (sl) {
+      sl.classList.remove("is-current", "is-leaving", "is-building");
+      TR_CLASSES.forEach(function (c) { sl.classList.remove(c); });
+    });
+    cur = -1;
+    timerBar.classList.remove("is-running");
+    if (doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
+    setState("desktop");
+    if (!silent) {
+      var w = topWindow();
+      if (w) focusWindow(w.id, true); else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); }
+    }
+  }
+  XP.startShow = function () { startShow(0); };
+  XP.show = {
+    index: -1,
+    go: function (n) { go(n); },
+    next: function () { go(cur + 1); },
+    prev: function () { go(cur - 1); },
+    toggle: function () { setUserPaused(!userPaused); },
+    end: endShow
+  };
+  actions.show = function () { startShow(0); };
+
+  // controls, clicks and keys
+  show.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-show]");
+    flashUi();
+    if (b) {
+      var what = b.getAttribute("data-show");
+      if (what === "prev") go(cur - 1);
+      else if (what === "next") go(cur + 1);
+      else if (what === "toggle") setUserPaused(!userPaused);
+      else if (what === "end") endShow();
+      else if (what === "full") toggleFullscreen();
+      return;
+    }
+    if (e.target.closest("a, button")) return;
+    if (e.target.closest(".stage")) go(cur + 1);
+  });
+  show.addEventListener("pointermove", flashUi);
+  show.addEventListener("touchstart", flashUi, { passive: true });
+  endScreen.addEventListener("click", function () { endShow(); });
+  doc.addEventListener("keydown", function (e) {
+    if (state === "end" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); endShow(); return; }
+    if (state !== "show" || e.altKey || e.ctrlKey || e.metaKey) return;
+    var onControl = e.target.closest && e.target.closest("a, button");
+    var k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === "n" || ((k === " " || k === "Enter") && !onControl)) { e.preventDefault(); go(cur + 1); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "p" || k === "Backspace") { e.preventDefault(); go(cur - 1); }
+    else if (k === "Home") { e.preventDefault(); go(0); }
+    else if (k === "End") { e.preventDefault(); go(slides.length - 1); }
+    else if (k === "s" || k === "S") { e.preventDefault(); setUserPaused(!userPaused); }
+    else return;
+    flashUi();
+  });
+  escapers.push(function () {
+    if (state === "show" || state === "end") { endShow(); return true; }
+    return false;
+  });
+
+  function toggleFullscreen() {
+    if (doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen().catch(function () {}); return; }
+    if (root.requestFullscreen) root.requestFullscreen().catch(function () {});
+  }
+  if (!root.requestFullscreen && fullBtn) fullBtn.hidden = true;
+
   XP._after = after;
   XP._cancelTag = cancelTag;
   XP._setState = setState;
 
   /* ---------- start ---------- */
+  syncInert();
   if (seen()) arriveDesktop(true);
   else startIntro();
 })();

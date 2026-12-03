@@ -54,6 +54,7 @@ body {
 }
 .no-js body { overflow: auto; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.nw { white-space: nowrap; }
 .sr-only {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -543,7 +544,8 @@ a { color: var(--link); }
 .show-timer { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .12); }
 .show-timer span { display: block; height: 100%; background: var(--marigold); transform-origin: left; transform: scaleX(0); }
 .show-timer.is-running span { animation: timer var(--slide-ms, 8000ms) linear forwards; }
-.show.is-paused .show-timer span { animation-play-state: paused; }
+.show.is-paused .show-timer span, html.is-paused .show-timer span { animation-play-state: paused; }
+.show-bar button[hidden] { display: none; }
 @keyframes timer { to { transform: scaleX(1); } }
 
 .show-end { z-index: 81; background: #000; color: #fff; cursor: pointer; outline: none; }
