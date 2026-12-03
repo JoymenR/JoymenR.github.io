@@ -1,6 +1,6 @@
 /* Joymen Rebello's portfolio, desktop edition.
-   One state machine drives the intro (boot -> welcome -> desktop), the tray balloon and the
-   Career.pps slideshow; a small window manager runs the desktop. html[data-state] tells the CSS
+   One state machine drives the intro (boot -> sign-in -> welcome -> desktop), the Career.pps
+   dialog and slideshow; a small window manager runs the desktop. html[data-state] tells the CSS
    which overlay to show. Every delay goes through after(), which honours pause reasons (a hidden
    tab, a phone held upright) and window.XP_TIME_SCALE (used by the checks in site-tools/). */
 (function () {
@@ -83,13 +83,16 @@
   // phones held upright see the rotate prompt; everything behind it waits
   var uprightMq = window.matchMedia ? matchMedia("(orientation: portrait) and (max-width: 760px)") : null;
   function upright() { return !!(uprightMq && uprightMq.matches); }
+  var dialogOpen = false; // the centred Career.pps dialog is modal while it's up
   function syncInert() {
     var up = upright(), covered = state !== "desktop" || up;
-    ["desktop", "taskbar", "balloon", "start-menu"].forEach(function (id) {
+    ["desktop", "taskbar", "start-menu"].forEach(function (id) {
       var el = doc.getElementById(id);
-      if (el) el.inert = covered;
+      if (el) el.inert = covered || dialogOpen;
     });
-    ["boot", "welcome", "show", "show-end"].forEach(function (id) {
+    var dlg = doc.getElementById("balloon");
+    if (dlg) dlg.inert = covered;
+    ["boot", "login", "welcome", "show", "show-end"].forEach(function (id) {
       var el = doc.getElementById(id);
       if (el) el.inert = up;
     });
@@ -346,6 +349,7 @@
     }
     if (el.classList.contains("win-btn")) {
       var win = el.closest(".win");
+      if (!win) return; // e.g. the Career.pps dialog's close button, handled by the dialog
       if (el.classList.contains("win-close")) closeWindow(win.id);
       else if (el.classList.contains("win-min")) minimize(win.id);
       else toggleMax(win.id);
@@ -407,7 +411,69 @@
   tickClock();
   setInterval(tickClock, 15000);
 
-  /* ---------- intro: boot -> welcome -> desktop ---------- */
+  /* ---------- startup chime: an original tune, synthesised here (no audio files) ---------- */
+  var soundBtn = $("#sound-btn"), soundUse = $("use", soundBtn), audioCtx = null, soundOn = true;
+  try { soundOn = localStorage.getItem("xp-sound") !== "off"; } catch (err) { /* private mode */ }
+  XP.sound = { attempted: false };
+  function syncSoundBtn() {
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundBtn.title = soundOn ? "Startup sound on" : "Startup sound off";
+    soundUse.setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
+  }
+  syncSoundBtn();
+  soundBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem("xp-sound", soundOn ? "on" : "off"); } catch (err) { /* private mode */ }
+    syncSoundBtn();
+  });
+  function unlockAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    } catch (err) { audioCtx = null; }
+  }
+  function playChime() {
+    if (!soundOn || !audioCtx) return;
+    XP.sound.attempted = true;
+    var ctx = audioCtx;
+    var go = function () { if (ctx.state === "running") chime(ctx); };
+    if (ctx.state === "running") go(); else ctx.resume().then(go, function () {});
+  }
+  // A warm C major 9 bloom: a low pad, the chord climbing in, a soft high sparkle, a little echo.
+  function chime(ctx) {
+    var t0 = ctx.currentTime + 0.04;
+    var out = ctx.createGain(), lp = ctx.createBiquadFilter(), echo = ctx.createDelay(1), fb = ctx.createGain();
+    out.gain.value = 0.55;
+    lp.type = "lowpass";
+    lp.frequency.value = 3200;
+    echo.delayTime.value = 0.27;
+    fb.gain.value = 0.26;
+    out.connect(lp);
+    lp.connect(ctx.destination);
+    lp.connect(echo);
+    echo.connect(fb);
+    fb.connect(echo);
+    echo.connect(ctx.destination);
+    [[130.81, 0.00, 3.8, "triangle", 0.20], [196.00, 0.02, 3.6, "sine", 0.12], [329.63, 0.10, 3.2, "sine", 0.12],
+     [392.00, 0.32, 3.0, "sine", 0.11], [493.88, 0.54, 2.8, "sine", 0.10], [587.33, 0.76, 2.6, "sine", 0.09],
+     [783.99, 1.10, 2.2, "sine", 0.06], [1174.66, 1.30, 1.8, "sine", 0.03]].forEach(function (n) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), at = t0 + n[1];
+      o.type = n[3];
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(n[4], at + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + n[2]);
+      o.connect(g);
+      g.connect(out);
+      o.start(at);
+      o.stop(at + n[2] + 0.05);
+    });
+    setTimeout(function () { out.disconnect(); echo.disconnect(); fb.disconnect(); }, 7000);
+  }
+
+  /* ---------- intro: boot -> sign-in -> welcome -> desktop ---------- */
   var INTRO_KEY = "xp-intro-done";
   function seen() { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (err) { return false; } }
   function markSeen() { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (err) { /* private mode */ } }
@@ -423,14 +489,28 @@
   function startIntro() {
     cancelTag("intro");
     hideBalloon();
+    XP.sound.attempted = false;
     setState("boot");
     after(REDUCED ? 1000 : 3200, function () {
-      setState("welcome");
-      after(REDUCED ? 500 : 1300, function () { arriveDesktop(false); }, "intro");
+      setState("login");
+      var tile = $("#login .login-user");
+      if (tile && doc.hasFocus()) tile.focus({ preventScroll: true });
+      after(5000, function () { toWelcome(false); }, "intro"); // nobody clicked: carry on, silently
     }, "intro");
   }
+  function toWelcome(clicked) {
+    cancelTag("intro");
+    setState("welcome");
+    if (clicked) playChime();
+    after(REDUCED ? 600 : 1600, function () { arriveDesktop(false); }, "intro");
+  }
+  actions.login = function () {
+    if (state !== "login") return;
+    unlockAudio(); // a click is what lets the browser play sound
+    toWelcome(true);
+  };
   function skipIntro() {
-    if (state !== "boot" && state !== "welcome") return false;
+    if (state !== "boot" && state !== "login" && state !== "welcome") return false;
     arriveDesktop(false);
     return true;
   }
@@ -445,22 +525,27 @@
   actions.restart = function () { XP.restartIntro(); };
   escapers.push(function () { return skipIntro(); });
 
-  /* ---------- tray balloon: "Career.pps starts in 5 seconds" ---------- */
-  var balloon = $("#balloon"), balloonCount = $(".balloon-count", balloon), count = 0;
+  /* ---------- Career.pps dialog: centred, modal, "starts in 5 seconds" ---------- */
+  var balloon = $("#balloon"), balloonCount = $(".balloon-count", balloon), progress = $(".xp-progress", balloon);
+  var count = 0, dialogReturn = null;
   function scheduleBalloon() {
     cancelTag("balloon");
     after(7000, showBalloon, "balloon");
   }
   function showBalloon() {
     if (state !== "desktop") return;
+    closeStart(false);
     count = 5;
     balloonCount.textContent = String(count);
+    dialogReturn = doc.activeElement;
     balloon.hidden = false;
-    if (!REDUCED) {
-      balloon.classList.remove("is-showing");
-      void balloon.offsetWidth;
-      balloon.classList.add("is-showing");
-    }
+    dialogOpen = true;
+    syncInert();
+    progress.classList.remove("is-running");
+    progress.style.setProperty("--count-ms", Math.round(5000 * SCALE) + "ms");
+    void progress.offsetWidth;
+    progress.classList.add("is-running");
+    $(".xp-default", balloon).focus({ preventScroll: true });
     after(1000, countDown, "balloon");
   }
   function countDown() {
@@ -475,13 +560,18 @@
   }
   function hideBalloon() {
     cancelTag("balloon");
+    if (balloon.hidden) return;
     var hadFocus = balloon.contains(doc.activeElement);
     balloon.hidden = true;
-    balloon.classList.remove("is-showing");
-    if (hadFocus) {
-      var w = topWindow();
-      if (w) focusWindow(w.id, true); else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); }
+    dialogOpen = false;
+    progress.classList.remove("is-running");
+    syncInert();
+    if (hadFocus && state === "desktop") {
+      var back = dialogReturn;
+      if (back && back !== doc.body && doc.contains(back) && back.offsetParent !== null && !back.closest("[inert]")) back.focus({ preventScroll: true });
+      else { var w = topWindow(); if (w) focusWindow(w.id, true); else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); } }
     }
+    dialogReturn = null;
   }
   XP.scheduleBalloon = scheduleBalloon;
   XP.hideBalloon = hideBalloon;
@@ -491,6 +581,11 @@
     var now = b.getAttribute("data-balloon") === "now";
     hideBalloon();
     if (now && XP.startShow) XP.startShow();
+  });
+  escapers.push(function () {
+    if (balloon.hidden) return false;
+    hideBalloon();
+    return true;
   });
 
   /* ---------- Career.pps slideshow ---------- */

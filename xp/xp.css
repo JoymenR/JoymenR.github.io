@@ -47,7 +47,7 @@ html, body { height: 100%; margin: 0; }
 body {
   font: 13px/1.35 var(--ui-font);
   color: var(--ink);
-  background: var(--desk) url(wallpaper.svg) center / cover no-repeat;
+  background: var(--desk) url(wallpaper.jpg) center 62% / cover no-repeat;
   overflow: hidden;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -371,37 +371,60 @@ a { color: var(--link); }
 }
 .sm-restart svg { width: 14px; height: 14px; }
 
-/* ---------- balloon ---------- */
-.balloon {
-  position: fixed; z-index: 55;
-  right: calc(10px + var(--safe-r)); bottom: calc(var(--taskbar-h) + var(--safe-b) + 14px);
-  width: min(300px, calc(100vw - 24px)); padding: 10px 30px 10px 12px;
-  background: var(--tip); color: #000; border: 1px solid #000; border-radius: 8px;
-  box-shadow: 2px 3px 8px rgba(0, 0, 0, .35); font-size: 12px;
+/* ---------- Career.pps dialog: a centred setup-style window with a progress bar ---------- */
+.xp-dialog {
+  position: fixed; inset: 0 0 calc(var(--taskbar-h) + var(--safe-b)); z-index: 58;
+  display: grid; place-items: center; padding: 12px;
+  background: rgba(8, 24, 70, .28);
 }
-.balloon[hidden] { display: none; }
-.balloon::before, .balloon::after {
-  content: ""; position: absolute; right: 34px; width: 0; height: 0; border-style: solid;
+.xp-dialog[hidden] { display: none; }
+.xp-dialog-win {
+  width: min(470px, 100%);
+  padding: 0 3px 3px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(var(--title-mid), var(--title-lo));
+  box-shadow: 4px 6px 22px rgba(0, 0, 0, .5);
 }
-.balloon::before { bottom: -14px; border-width: 14px 0 0 14px; border-color: #000 transparent transparent; }
-.balloon::after { bottom: -12px; right: 35px; border-width: 12px 0 0 12px; border-color: var(--tip) transparent transparent; }
-.balloon.is-showing { animation: balloon-in .25s ease-out; }
-@keyframes balloon-in { from { opacity: 0; transform: translateY(8px); } }
-.balloon-title { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-weight: bold; }
-.balloon-title svg { width: 16px; height: 16px; }
-.balloon-text { margin: 0 0 8px; }
-.balloon-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.balloon-close {
-  position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; padding: 0;
-  border: 1px solid #9a9a9a; border-radius: 3px; background: #fff;
+.xp-dialog:not([hidden]) .xp-dialog-win { animation: dialog-in .22s ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: scale(.94); } }
+.xp-dialog .win-bar { cursor: default; }
+.xp-dialog-body {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 20px 20px 12px; background: var(--face);
 }
-.balloon-close::before, .balloon-close::after {
-  content: ""; position: absolute; left: 7px; top: 3px; width: 2px; height: 10px; background: #555; transform: rotate(45deg);
+.xp-dialog-icon { width: 48px; height: 48px; flex: none; }
+.xp-dialog-main { flex: 1; min-width: 0; }
+.xp-dialog-text { margin: 4px 0 14px; font-size: 15px; line-height: 1.45; }
+.xp-dialog-text b { color: var(--slide-band); }
+.xp-progress {
+  height: 18px; padding: 2px; border: 1px solid #686868; border-radius: 3px;
+  background: #fff; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, .2); overflow: hidden;
 }
-.balloon-close::after { transform: rotate(-45deg); }
+.xp-progress span {
+  display: block; height: 100%; width: 0;
+  background: repeating-linear-gradient(90deg, #37b337 0 8px, #fff 8px 10px);
+  box-shadow: inset 0 3px 3px rgba(255, 255, 255, .45);
+}
+.xp-progress.is-running span { animation: fill var(--count-ms, 5000ms) linear forwards; }
+html.is-paused .xp-progress span { animation-play-state: paused; }
+@keyframes fill { to { width: 100%; } }
+.xp-dialog-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 8px 20px 16px; background: var(--face);
+}
+.xp-dialog-actions .xp-button { min-width: 92px; min-height: 30px; font-size: 13px; }
+.xp-default { border-width: 2px; }
+
+/* tray: the startup-sound button */
+.tray { gap: 8px; }
+.tray-btn {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 3px; background: none;
+}
+.tray-btn:hover { background: rgba(255, 255, 255, .15); }
+.tray-btn svg { width: 16px; height: 16px; }
 
 /* ---------- overlays driven by html[data-state] ---------- */
-.boot, .welcome, .show, .show-end { position: fixed; inset: 0; display: none; }
+.boot, .login, .welcome, .show, .show-end { position: fixed; inset: 0; display: none; }
 
 .boot { z-index: 90; background: #000; color: #fff; }
 [data-state="boot"] .boot { display: grid; place-items: center; }
@@ -431,6 +454,35 @@ a { color: var(--link); }
   background: rgba(255, 255, 255, .08); color: #fff; font: 13px var(--ui-font);
 }
 .skip:hover { background: rgba(255, 255, 255, .18); }
+
+/* sign-in: "To begin, click my name" (a click lets the browser play the startup chime) */
+.login { z-index: 90; background: radial-gradient(circle at 25% 40%, #7d9ff0, #5a7edc 45%, #4a6fd0); color: #fff; }
+[data-state="login"] .login { display: grid; grid-template-rows: 13vh 1fr 13vh; }
+.login-band { background: #00309c; }
+.login-top { border-bottom: 2px solid #7f9ff0; }
+.login-bottom { display: flex; align-items: center; justify-content: center; padding: 0 16px; border-top: 2px solid var(--xp-orange); }
+.login-note { margin: 0; color: #dfe7fb; font-size: 13px; text-align: center; }
+.login-main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 0; }
+.login-left {
+  justify-self: end; padding-right: clamp(20px, 5vw, 60px); text-align: right;
+  border-right: 1px solid rgba(255, 255, 255, .55);
+}
+.login-mark { margin: 0; font: bold clamp(26px, 4vw, 44px)/1 var(--title-font); text-shadow: 1px 2px 3px rgba(0, 0, 0, .3); }
+.login-hint { margin: 14px 0 0; font-size: clamp(14px, 1.6vw, 18px); }
+.login-right { padding-left: clamp(20px, 5vw, 60px); }
+.login-user {
+  display: flex; align-items: center; gap: 14px; padding: 8px 18px 8px 8px;
+  border: 2px solid transparent; border-radius: 8px;
+  background: transparent; color: #fff; font: 18px var(--title-font); text-align: left;
+}
+.login-user:hover, .login-user:focus-visible { border-color: #ffd36b; background: rgba(0, 48, 156, .35); outline: none; }
+.login-badge { width: 56px; height: 56px; border: 3px solid #fff; border-radius: 6px; font-size: 21px; }
+.login-name small { display: block; margin-top: 3px; color: #dfe7fb; font-size: 13px; }
+@media (max-width: 599px), (max-height: 420px) {
+  .login-main { grid-template-columns: 1fr; justify-items: center; gap: 18px; }
+  .login-left { justify-self: center; padding: 0; text-align: center; border: 0; }
+  .login-right { padding: 0; }
+}
 
 .welcome { z-index: 90; background: radial-gradient(circle at 22% 35%, #8caaf0, #5a7edc 45%, #4a6fd0); }
 [data-state="welcome"] .welcome { display: grid; grid-template-rows: 13vh 1fr 13vh; }
@@ -575,8 +627,8 @@ a { color: var(--link); }
 .rotate .xp-button { min-height: 40px; padding: 6px 18px; font-size: 15px; }
 
 /* ---------- without JavaScript: just the résumé ---------- */
-.no-js .boot, .no-js .welcome, .no-js .show, .no-js .show-end, .no-js .rotate,
-.no-js .balloon, .no-js .start-menu, .no-js .taskbar, .no-js .icons { display: none !important; }
+.no-js .boot, .no-js .login, .no-js .welcome, .no-js .show, .no-js .show-end, .no-js .rotate,
+.no-js .xp-dialog, .no-js .start-menu, .no-js .taskbar, .no-js .icons { display: none !important; }
 .no-js .desktop { bottom: 0; }
 .no-js #win-resume { display: flex; inset: 0; border-radius: 0; }
 .no-js .win-ctrls, .no-js .tb[data-doc], .no-js .tb-zoom { display: none; }

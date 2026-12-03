@@ -112,6 +112,14 @@
     <path d="M1.8 4.3l4.7 4 4.7-4" fill="none" stroke="#555"/>
     <path d="M9.5 9.5h5M12.3 7l2.4 2.5-2.4 2.5" fill="none" stroke="#2c8f28" stroke-width="1.6"/>
   </symbol>
+  <symbol id="i-sound" viewBox="0 0 16 16">
+    <path d="M2 6h3l4-3.5v11L5 10H2z" fill="#fff"/>
+    <path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16">
+    <path d="M2 6h3l4-3.5v11L5 10H2z" fill="#fff"/>
+    <path d="M11 6l4 4M15 6l-4 4" stroke="#ffd2c2" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
   <symbol id="i-restart" viewBox="0 0 16 16">
     <path d="M12.6 5.2A5.5 5.5 0 1 0 13.5 9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M13.8 1.8v4.4H9.4z" fill="#fff"/>
@@ -145,6 +153,24 @@
   <div class="boot-bar" role="progressbar" aria-label="Loading"><span></span><span></span><span></span></div>
   <p class="boot-copy">© 2026 Joymen Rebello</p>
   <p class="boot-place">Mumbai, India</p>
+  <button type="button" class="skip" data-action="skip">Skip intro</button>
+</div>
+
+<div id="login" class="login" aria-label="Sign in">
+  <div class="login-band login-top"></div>
+  <div class="login-main">
+    <div class="login-left">
+      <p class="login-mark">Joymen Rebello<span class="boot-xp">XP</span></p>
+      <p class="login-hint">To begin, click my name</p>
+    </div>
+    <div class="login-right">
+      <button type="button" class="login-user" data-action="login">
+        <span class="badge login-badge" aria-hidden="true">JR</span>
+        <span class="login-name">Joymen Rebello<small>Full-Stack &amp; AI Engineer</small></span>
+      </button>
+    </div>
+  </div>
+  <div class="login-band login-bottom"><p class="login-note">It starts by itself in a few seconds. Click my name to hear the startup sound.</p></div>
   <button type="button" class="skip" data-action="skip">Skip intro</button>
 </div>
 
@@ -540,17 +566,31 @@
 <nav id="taskbar" class="taskbar" aria-label="Taskbar">
   <button type="button" id="start-btn" class="start-btn" aria-expanded="false" aria-controls="start-menu"><span class="badge" aria-hidden="true">JR</span><span class="start-label">start</span></button>
   <ul id="tasks" class="tasks" aria-label="Open windows"></ul>
-  <div class="tray"><span id="clock" class="clock"></span></div>
+  <div class="tray">
+    <button type="button" id="sound-btn" class="tray-btn" aria-pressed="true" aria-label="Startup sound" title="Sound on"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+    <span id="clock" class="clock"></span>
+  </div>
 </nav>
 
-<div id="balloon" class="balloon" role="region" aria-labelledby="balloon-title" hidden>
-  <p class="balloon-title" id="balloon-title"><svg aria-hidden="true"><use href="#i-info"/></svg>Career.pps</p>
-  <p class="balloon-text">A slideshow about my career starts in <span class="balloon-count" aria-hidden="true">5</span><span class="sr-only">a few</span> seconds.</p>
-  <div class="balloon-actions">
-    <button type="button" class="xp-button" data-balloon="now">Start now</button>
-    <button type="button" class="xp-button" data-balloon="later">Not now</button>
+<div id="balloon" class="xp-dialog" role="alertdialog" aria-modal="true" aria-labelledby="balloon-title" aria-describedby="balloon-text" hidden>
+  <div class="xp-dialog-win">
+    <header class="win-bar">
+      <svg class="win-ico" aria-hidden="true"><use href="#i-pps"/></svg>
+      <h2 class="win-title" id="balloon-title">Career.pps</h2>
+      <div class="win-ctrls"><button type="button" class="win-btn win-close" data-balloon="later" aria-label="Close"></button></div>
+    </header>
+    <div class="xp-dialog-body">
+      <svg class="xp-dialog-icon" aria-hidden="true"><use href="#i-pps"/></svg>
+      <div class="xp-dialog-main">
+        <p class="xp-dialog-text" id="balloon-text">A slideshow about my career starts in <b class="balloon-count">5</b> seconds.</p>
+        <div class="xp-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+    <div class="xp-dialog-actions">
+      <button type="button" class="xp-button xp-default" data-balloon="now">Start now</button>
+      <button type="button" class="xp-button" data-balloon="later">Not now</button>
+    </div>
   </div>
-  <button type="button" class="balloon-close" data-balloon="later" aria-label="Close"></button>
 </div>
 
 <div id="show" class="show" role="region" aria-roledescription="slideshow" aria-label="Career slideshow" tabindex="-1">
