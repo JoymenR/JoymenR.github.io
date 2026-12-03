@@ -81,7 +81,7 @@
   var state = root.getAttribute("data-state") || "boot";
   XP.state = state;
   // phones held upright see the rotate prompt; everything behind it waits
-  var uprightMq = window.matchMedia ? matchMedia("(orientation: portrait) and (max-width: 760px)") : null;
+  var uprightMq = window.matchMedia ? matchMedia("(orientation: portrait) and (max-width: 600px) and (pointer: coarse)") : null;
   function upright() { return !!(uprightMq && uprightMq.matches); }
   var dialogOpen = false; // the centred Career.pps dialog is modal while it's up
   function syncInert() {
@@ -350,6 +350,7 @@
     if (el.classList.contains("win-btn")) {
       var win = el.closest(".win");
       if (!win) return; // e.g. the Career.pps dialog's close button, handled by the dialog
+      if (performance.now() - arrivedAt < 450) return; // the second tap of a double-tap on Skip
       if (el.classList.contains("win-close")) closeWindow(win.id);
       else if (el.classList.contains("win-min")) minimize(win.id);
       else toggleMax(win.id);
@@ -380,8 +381,21 @@
     } catch (err) { return true; } // a cross-origin document still rendered something
   }
   function checkFrame() { docError.hidden = frameLoaded(); }
+  // the résumé page is same-origin: a press inside it raises its window and closes the Start menu, Esc works there too
+  function wireFrame() {
+    var fd;
+    try { fd = frame.contentDocument; } catch (err) { return; }
+    if (!fd || fd.URL === "about:blank" || fd.xpWired) return;
+    fd.xpWired = true;
+    fd.addEventListener("pointerdown", function () { closeStart(false); focusWindow("win-resume", false); });
+    fd.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (!startMenu.hidden) closeStart(true); else closeWindow("win-resume");
+    });
+  }
   if (frame) {
-    frame.addEventListener("load", checkFrame);
+    frame.addEventListener("load", function () { checkFrame(); wireFrame(); });
+    if (frame.contentDocument && frame.contentDocument.URL !== "about:blank" && frame.contentDocument.readyState === "complete") { checkFrame(); wireFrame(); }
     setTimeout(function () { if (!frameLoaded()) docError.hidden = false; }, 8000);
     var zoom = $('[data-doc="zoom"]');
     if (zoom) zoom.addEventListener("change", function () {
@@ -478,8 +492,10 @@
   function seen() { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (err) { return false; } }
   function markSeen() { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (err) { /* private mode */ } }
 
+  var arrivedAt = 0;
   function arriveDesktop(quiet) {
     cancelTag("intro");
+    arrivedAt = performance.now();
     var already = state === "desktop";
     setState("desktop");
     markSeen();
@@ -526,7 +542,12 @@
   escapers.push(function () { return skipIntro(); });
 
   /* ---------- Career.pps dialog: centred, modal, "starts in 5 seconds" ---------- */
-  var balloon = $("#balloon"), balloonCount = $(".balloon-count", balloon), progress = $(".xp-progress", balloon);
+  var balloon = $("#balloon"), balloonCount = $(".balloon-count", balloon), balloonUnit = $(".balloon-unit", balloon);
+  var progress = $(".xp-progress", balloon);
+  function setCount(n) {
+    balloonCount.textContent = String(n);
+    balloonUnit.textContent = n === 1 ? "second" : "seconds";
+  }
   var count = 0, dialogReturn = null;
   function scheduleBalloon() {
     cancelTag("balloon");
@@ -536,7 +557,7 @@
     if (state !== "desktop") return;
     closeStart(false);
     count = 5;
-    balloonCount.textContent = String(count);
+    setCount(count);
     dialogReturn = doc.activeElement;
     balloon.hidden = false;
     dialogOpen = true;
@@ -555,7 +576,7 @@
       if (XP.startShow) XP.startShow();
       return;
     }
-    balloonCount.textContent = String(count);
+    setCount(count);
     after(1000, countDown, "balloon");
   }
   function hideBalloon() {
@@ -595,11 +616,16 @@
   var TRANSITIONS = { wipe: "tr-wipe", box: "tr-box", dissolve: "tr-dissolve", push: "tr-push" };
   var TR_CLASSES = ["tr-wipe", "tr-box", "tr-dissolve", "tr-push"];
   var cur = -1, advance = null, held = null, userPaused = false, uiTimer = 0, leaveTimer = 0;
+  var showStartedAt = 0, showFullscreen = false;
 
   function words(el) { return (el.textContent.match(/\S+/g) || []).length; }
   function slideMs(slide) { return Math.max(6000, Math.min(12000, words(slide) * 230 + 2500)); }
+  // Short screens (phones in landscape) get a compact stage: a smaller canvas with larger type, so body
+  // text stays at least 16px on screen and captions at least 12px.
   function fitStage() {
-    var sc = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    show.classList.toggle("is-compact", window.innerHeight < 450);
+    if (!stage.offsetWidth) return;
+    var sc = Math.min(window.innerWidth / stage.offsetWidth, window.innerHeight / stage.offsetHeight);
     stage.style.setProperty("--stage-scale", sc.toFixed(4));
   }
   window.addEventListener("resize", fitStage);
@@ -675,6 +701,7 @@
     closeStart(false);
     setUserPaused(false);
     cur = -1;
+    showStartedAt = performance.now();
     setState("show");
     fitStage();
     go(from || 0);
@@ -700,7 +727,8 @@
     });
     cur = -1;
     timerBar.classList.remove("is-running");
-    if (doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
+    if (showFullscreen && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
+    showFullscreen = false;
     setState("desktop");
     if (!silent) {
       var w = topWindow();
@@ -732,6 +760,7 @@
       return;
     }
     if (e.target.closest("a, button")) return;
+    if (performance.now() - showStartedAt < 450) return; // the second click of a double-click on Career.pps
     if (e.target.closest(".stage")) go(cur + 1);
   });
   show.addEventListener("pointermove", flashUi);
@@ -756,8 +785,12 @@
   });
 
   function toggleFullscreen() {
-    if (doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen().catch(function () {}); return; }
-    if (root.requestFullscreen) root.requestFullscreen().catch(function () {});
+    if (doc.fullscreenElement) {
+      showFullscreen = false;
+      if (doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
+      return;
+    }
+    if (root.requestFullscreen) root.requestFullscreen().then(function () { showFullscreen = true; }, function () {});
   }
   if (!root.requestFullscreen && fullBtn) fullBtn.hidden = true;
 
@@ -793,6 +826,7 @@
   XP._setState = setState;
 
   /* ---------- start ---------- */
+  if (doc.visibilityState === "hidden") XP.pause("hidden"); // opened in a background tab: wait to be seen
   syncRotate();
   if (seen()) arriveDesktop(true);
   else startIntro();

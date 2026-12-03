@@ -33,6 +33,7 @@
   --marigold: #f2a900;
   --desk: #3a6fd8;
   --tip: #ffffe1;
+  --focus-ring: #0b2f7a;
   --ui-font: Tahoma, Verdana, "Segoe UI", sans-serif;
   --title-font: "Trebuchet MS", Tahoma, Verdana, sans-serif;
   --taskbar-h: 32px;
@@ -59,7 +60,7 @@ body {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-:focus-visible { outline: 2px solid var(--marigold); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; box-shadow: 0 0 0 4px rgba(242, 169, 0, .9); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--link); }
@@ -104,7 +105,7 @@ a { color: var(--link); }
 .icon-bin-slot { position: absolute; right: calc(10px + var(--safe-r)); bottom: 10px; }
 
 /* ---------- windows ---------- */
-.windows { position: absolute; inset: 0; pointer-events: none; }
+.windows { position: absolute; inset: 0 var(--safe-r) 0 var(--safe-l); pointer-events: none; }
 .win {
   position: absolute; display: none; flex-direction: column;
   min-width: 260px; min-height: 150px;
@@ -456,7 +457,7 @@ html.is-paused .xp-progress span { animation-play-state: paused; }
 .skip:hover { background: rgba(255, 255, 255, .18); }
 
 /* sign-in: "To begin, click my name" (a click lets the browser play the startup chime) */
-.login { z-index: 90; background: radial-gradient(circle at 25% 40%, #7d9ff0, #5a7edc 45%, #4a6fd0); color: #fff; }
+.login { z-index: 90; background: radial-gradient(circle at 25% 40%, #4a6fd0, #3e63c8 45%, #3457bd); color: #fff; }
 [data-state="login"] .login { display: grid; grid-template-rows: 13vh 1fr 13vh; }
 .login-band { background: #00309c; }
 .login-top { border-bottom: 2px solid #7f9ff0; }
@@ -477,14 +478,14 @@ html.is-paused .xp-progress span { animation-play-state: paused; }
 }
 .login-user:hover, .login-user:focus-visible { border-color: #ffd36b; background: rgba(0, 48, 156, .35); outline: none; }
 .login-badge { width: 56px; height: 56px; border: 3px solid #fff; border-radius: 6px; font-size: 21px; }
-.login-name small { display: block; margin-top: 3px; color: #dfe7fb; font-size: 13px; }
+.login-name small { display: block; margin-top: 3px; color: #fff; font-size: 13px; }
 @media (max-width: 599px), (max-height: 420px) {
   .login-main { grid-template-columns: 1fr; justify-items: center; gap: 18px; }
   .login-left { justify-self: center; padding: 0; text-align: center; border: 0; }
   .login-right { padding: 0; }
 }
 
-.welcome { z-index: 90; background: radial-gradient(circle at 22% 35%, #8caaf0, #5a7edc 45%, #4a6fd0); }
+.welcome { z-index: 90; background: radial-gradient(circle at 22% 35%, #4a6fd0, #3e63c8 45%, #3457bd); }
 [data-state="welcome"] .welcome { display: grid; grid-template-rows: 13vh 1fr 13vh; }
 .welcome-band { background: #00309c; }
 .welcome-top { border-bottom: 2px solid #7f9ff0; }
@@ -562,6 +563,38 @@ html.is-paused .xp-progress span { animation-play-state: paused; }
   border-top: 1px solid #dfe5ef; background: #fff; color: var(--slide-muted); font-size: 19px;
 }
 
+/* compact stage for short screens (phones in landscape): smaller canvas, larger type, no footer */
+.show.is-compact .stage { width: 1120px; height: 600px; }
+.show.is-compact .slide { inset: 0; font-size: 32px; line-height: 1.3; }
+.show.is-compact .stage-foot { display: none; }
+.show.is-compact .s-band { padding: 20px 44px 16px; }
+.show.is-compact .s-band h2 { font-size: 46px; }
+.show.is-compact .s-kicker { margin-top: 4px; font-size: 24px; }
+.show.is-compact .s-body { padding: 26px 44px 0; }
+.show.is-compact .s-split { grid-template-columns: 1fr 290px; gap: 26px; }
+.show.is-compact .s-points li { margin-bottom: 12px; padding-left: 30px; }
+.show.is-compact .s-points li::before { width: 12px; height: 12px; }
+.show.is-compact .s-metrics { gap: 10px; }
+.show.is-compact .s-metrics li { padding: 10px 14px; }
+.show.is-compact .s-metrics b { font-size: 38px; }
+.show.is-compact .s-metrics li > span { font-size: 24px; }
+.show.is-compact .s-tags { padding: 0 44px 14px; font-size: 24px; }
+.show.is-compact .s-roles { gap: 16px; }
+.show.is-compact .s-role h3 { font-size: 30px; }
+.show.is-compact .s-role h3 span { font-size: 24px; }
+.show.is-compact .s-role p { font-size: 32px; }
+.show.is-compact .s-skills dl { gap: 8px 26px; }
+.show.is-compact .s-skills dt { font-size: 25px; }
+.show.is-compact .s-skills dd { font-size: 24px; }
+.show.is-compact .s-edu { margin-top: 12px; font-size: 24px; }
+.show.is-compact .slide-cover { padding: 0 80px; }
+.show.is-compact .slide-cover h2 { font-size: 80px; }
+.show.is-compact .cover-role { font-size: 40px; }
+.show.is-compact .cover-where { font-size: 32px; }
+.show.is-compact .cover-tag { margin-top: 22px; padding-top: 16px; font-size: 32px; }
+.show.is-compact .s-contact { font-size: 36px; }
+.show.is-compact .s-after { font-size: 26px; }
+
 /* builds: bullets fly in one after another */
 .slide.is-current.is-building .s-points li,
 .slide.is-current.is-building .s-metrics li,
@@ -603,7 +636,7 @@ html.is-paused .xp-progress span { animation-play-state: paused; }
 
 .show-end { z-index: 81; background: #000; color: #fff; cursor: pointer; outline: none; }
 [data-state="end"] .show-end { display: block; }
-.show-end p { margin: 0; padding: 18px 22px; font: 18px var(--ui-font); }
+.show-end p { margin: 0; padding: 18px 22px 18px calc(22px + var(--safe-l)); font: 18px var(--ui-font); }
 
 /* ---------- rotate prompt (phones in portrait) ---------- */
 .rotate {
@@ -612,9 +645,10 @@ html.is-paused .xp-progress span { animation-play-state: paused; }
   padding: 24px; text-align: center;
   background: radial-gradient(circle at 50% 30%, #2a4f9a, #0c172d 72%); color: #fff;
 }
-@media (orientation: portrait) and (max-width: 760px) {
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
   .js .rotate { display: flex; }
 }
+.rotate-hint { font-size: 14px; color: #c9d4ea; }
 .rotate-phone { width: 150px; height: 150px; }
 .rotate-device { transform-box: view-box; transform-origin: 60px 62px; animation: turn 2.6s ease-in-out infinite; }
 .rotate-arrow { animation: arrow 2.6s ease-in-out infinite; }
