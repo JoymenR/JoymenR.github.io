@@ -28,7 +28,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Anek", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Anek", "Anek Indic", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.0625rem;
   font-weight: 430;
   line-height: 1.55;
@@ -161,10 +161,12 @@ a:hover { text-decoration-thickness: 2px; }
 
 .work-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
 
+/* The layer chart sits right after the text, not at the far edge, so it reads as part of the project. */
 .work-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  column-gap: clamp(24px, 5vw, 64px);
+  grid-template-columns: minmax(0, 44rem) 12rem;
+  justify-content: start;
+  column-gap: clamp(32px, 7vw, 112px);
   padding-block: clamp(24px, 3.5vw, 36px);
   border-top: 1px solid var(--line);
 }

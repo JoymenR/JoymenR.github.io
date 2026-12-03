@@ -248,7 +248,7 @@ if (window.caches) {
 
   // Start once every greeting's font has loaded, so no word flashes in a fallback font.
   const fonts = document.fonts && document.fonts.load
-    ? Promise.all(GREETINGS.map((g) => document.fonts.load("600 64px Anek", g.word)))
+    ? Promise.all(GREETINGS.map((g) => document.fonts.load('600 64px Anek, "Anek Indic"', g.word)))
     : Promise.resolve();
   Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]).then(() => {
     ready = true;
