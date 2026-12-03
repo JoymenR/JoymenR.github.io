@@ -1,0 +1,102 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Joymen Rebello – Résumé</title><meta name='author' content='Joymen Rebello'><style>
+/* Chrome clips print output to the page area, so 4mm of the left margin is body padding instead:
+   the text column stays 15mm from the edge and the role dots can hang to its left. */
+@page { size: A4; margin: 13mm 15mm 12mm 11mm; }
+:root { --ink:#000; --navy:#16325c; --muted:#3a4654; --link:#1a64c8; --rule:#c5cdd6; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin:0; padding-left: 4mm; color:var(--ink); font-family: Charter, "Bitstream Charter", Cambria, Georgia, serif;
+       font-size: 9.7pt; line-height: 1.38; font-kerning: normal; }
+a { color: var(--link); text-decoration: underline; text-decoration-thickness: 0.5pt; text-underline-offset: 1.6pt; }
+b { font-weight: 700; }
+
+/* Header: name + location/links on the left, headline + email/phone on the right, tagline below */
+header { padding-bottom: 9pt; border-bottom: 0.9pt solid var(--rule); }
+.h-top { display:flex; justify-content:space-between; align-items:flex-end; gap:14pt; }
+.h-right { text-align: right; }
+.tagline { margin-top: 9pt; font-size: 11.4pt; line-height: 1.3; font-style: italic; color: var(--navy); }
+h1 { margin:0; font-size: 27pt; line-height: 1.0; font-weight: 700; color: var(--navy); letter-spacing: -0.005em; }
+.headline { font-size: 14pt; line-height: 1.1; font-weight: 700; color: var(--navy); }
+.contact { margin-top: 6pt; font-size: 10pt; color: var(--muted); }
+.contact .sep { color: var(--rule); padding: 0 5pt; }
+
+/* Sections */
+section { margin-top: 14pt; }
+h2 { display:flex; align-items:center; gap:9pt; margin:0 0 6pt; font-size: 12.5pt; font-weight: 700;
+     color: var(--navy); line-height: 1.2; break-after: avoid; }
+h2::after { content:""; flex:1; border-top: 0.6pt solid var(--rule); }
+.summary { margin: 0; }
+
+.skills-grid { display:grid; grid-template-columns: 34mm 1fr; column-gap: 8pt; row-gap: 4pt; }
+.skill-label { font-weight: 700; }
+
+/* Experience */
+.job { margin-top: 13pt; }
+.job:first-of-type { margin-top: 0; }
+/* Each company starts with an underlined name; its roles hang a navy dot in the margin, so
+   two roles at one company read as one block. Drawn with CSS so ATS text gets no extra glyphs. */
+.co-line { break-after: avoid; padding-bottom: 2.2pt; border-bottom: 0.75pt solid var(--navy); }
+.co { font-size: 11.6pt; font-weight: 700; }
+.co-note { font-size: 11pt; font-weight: 700; color: var(--navy); }
+.row { display:flex; justify-content:space-between; align-items:baseline; gap: 12pt; break-after: avoid; }
+.role { margin-top: 8pt; }
+.co-line + .role { margin-top: 5pt; }
+.title { position: relative; font-size: 10.6pt; font-weight: 700; }
+.title::before { content: ""; position: absolute; left: -10.5pt; top: 50%; width: 4.6pt; height: 4.6pt;
+                 margin-top: -2.6pt; border-radius: 50%; background: var(--navy); }
+.dates { font-size: 10pt; font-weight: 700; white-space: nowrap; }
+.stack-line { margin: 1.5pt 0 0; font-style: italic; color: var(--muted); font-size: 9.5pt; break-after: avoid; }
+.context { margin: 2pt 0 0; color: var(--muted); }
+.group { margin-top: 7.5pt; }
+.gname { font-size: 10.1pt; font-weight: 700; color: var(--navy); break-after: avoid; }
+.gname .gmeta { font-weight: 400; font-style: italic; color: var(--muted); }
+ul { margin: 3pt 0 0; padding-left: 13pt; }
+li { margin: 0 0 2.6pt; padding-left: 2pt; break-inside: avoid; }
+li::marker { color: var(--navy); }
+
+.edu { margin-top: 3pt; }
+.edu:first-of-type { margin-top: 0; }
+.edu-name { font-weight: 700; }
+.muted { color: var(--muted); }
+
+/* Cover letter */
+.letter { margin-top: 20pt; font-size: 10.8pt; line-height: 1.52; }
+.letter p { margin: 0 0 10pt; }
+.letter .l-subject { margin-top: 4pt; }
+.letter .l-close { margin-top: 16pt; }
+
+/* Job description (internal, for the manager) in the company's JD format: centred logo, JOB
+   DESCRIPTION, name and role, then responsibilities. IndusInd Nippon Life maroon #97262a. */
+.jd { --brand: #97262a; margin: 0 6mm; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.5; }
+.jd-logo { display: block; width: 44mm; height: auto; margin: 2mm auto 0; }
+.jd-title { margin: 9pt 0 0; padding-bottom: 8pt; border-bottom: 1.2pt solid var(--brand); text-align: center;
+            color: var(--brand); font-size: 13pt; font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; }
+.jd-facts { margin-top: 14pt; }
+.jd-facts p { margin: 0 0 5pt; }
+.jd-facts b { color: var(--brand); }
+.jd h2 { display: block; margin: 16pt 0 6pt; font-size: 12pt; color: var(--brand); }
+.jd h2::after { content: none; }
+.jd ul { margin: 0; padding-left: 16pt; }
+.jd li { margin-bottom: 5pt; padding-left: 2pt; }
+.jd li::marker { color: #000; }
+</style><base target="_blank"><style>
+@media screen {
+  html { background: #7f7f7f; }
+  body { width: 210mm; min-height: 297mm; margin: 14px auto 22px; padding: 13mm 15mm 12mm 15mm;
+         background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 3px 3px 0 rgba(0,0,0,.3); }
+}
+</style></head><body><header><div class='h-top'><div class='h-left'><h1>Joymen Rebello</h1><div class='contact'>Mumbai, India<span class='sep'>|</span><a href='https://www.linkedin.com/in/joymen-rebello/'>LinkedIn</a><span class='sep'>|</span><a href='https://joymenr.github.io/'>Portfolio</a></div></div><div class='h-right'><div class='headline'>Full-Stack &amp; AI Engineer</div><div class='contact'><a href='mailto:rjoymen@gmail.com'>rjoymen@gmail.com</a></div></div></div><div class='tagline'>Building AI products that go live, from multilingual voice agents to the full-stack platforms behind them.</div></header><section class='sec-summary'><h2>Summary</h2><p class='summary'>Full-stack engineer with 5+ years of experience building microservices, web and mobile apps and generative-AI products with Node.js, Python, React and React Native. Technical Manager at IndusInd Nippon Life Insurance, taking products from business requirement to production, from voice-AI agents to apps used by ~60K insurance advisors.</p></section><section class='sec-skills'><h2>Skills</h2><div class='skills-grid'><div class='skill-label'>AI &amp; ML</div><div><b>Generative AI</b>, <b>LLMs and AI agents</b>, <b>voice AI</b> (STT, TTS; Sarvam, ElevenLabs, Chatterbox), <b>RAG</b>, vector DBs, text-to-SQL, <b>Claude API</b>, prompt engineering, OCR, vLLM, TensorFlow</div><div class='skill-label'>Frontend &amp; mobile</div><div><b>React</b>, <b>Next.js</b>, <b>React Native</b> (<b>Android</b>, <b>iOS</b>), <b>TypeScript</b>, Tailwind CSS, PWA, i18n, AMP</div><div class='skill-label'>Backend</div><div><b>Node.js</b>, Express, <b>NestJS</b>, <b>Python</b>, <b>FastAPI</b>, <b>Django</b>/DRF, <b>Microservices</b>, <b>REST APIs</b>, <b>GraphQL</b>, <b>MERN</b>, Spring Boot</div><div class='skill-label'>Data</div><div><b>PostgreSQL</b>, <b>MongoDB</b>, <b>Redis</b>, SQL Server, MySQL, Oracle, Elasticsearch, DynamoDB, Firebase</div><div class='skill-label'>Cloud &amp; DevOps</div><div><b>Docker</b>, Podman, <b>Kubernetes</b>, <b>CI/CD</b> (GitLab, Jenkins), <b>AWS</b>, <b>Google Cloud</b>, Linux (RHEL), nginx, ELK, Prometheus, Grafana</div><div class='skill-label'>Security</div><div><b>SSO</b>, <b>JWT</b>, <b>OAuth</b>, AD/LDAP, AES-256-GCM, RSA, TLS, WAF, <b>VAPT remediation</b>, root detection, SSL pinning, Play Integrity</div><div class='skill-label'>Languages &amp; tools</div><div>JavaScript, TypeScript, Python, C#, SQL, Kotlin, Swift; GitHub, Postman, Jira, Jest</div></div></section><section class='sec-experience'><h2>Experience</h2><div class='job'><div class='co-line'><span class='co'>IndusInd Nippon Life Insurance</span> <span class='co-note'>(formerly Reliance Nippon Life Insurance)</span></div><div class='role'><div class='row'><div class='title'>Technical Manager</div><div class='dates'>Sep 2025 – Present</div></div><p class='stack-line'>Node.js | NestJS | Python | FastAPI | Next.js | React Native | PostgreSQL | LLMs | Voice AI | RAG | Kubernetes</p><p class='context'>Own delivery from requirements to production: architecture, stakeholder coordination, UAT and go-live.</p><div class='group'><div class='gname'>Hire2Join Pre-Interview Portal <span class='gmeta'>(sole engineer)</span></div><ul><li>Architected and single-handedly delivered a mobile-first, 12-module hiring platform on Next.js, NestJS and PostgreSQL, from BRD to production in <b>13 weeks</b>, for <b>3,000+ hires a month</b>.</li><li>Engineered <b>AI résumé intelligence</b> with OCR and Claude (LLM) that auto-builds candidate profiles from PDFs, scans and photos, cutting extraction time from <b>55–130 s to 17–21 s</b>.</li><li>Built Claude-powered candidate assessment: recruiter summaries of strengths, gaps and red flags from each CV and the candidate's answers, with a confidence score to guide the hiring decision.</li><li>Productionised the LLM layer with tuned system prompts, temperature and structured JSON outputs, plus prompt caching, thinking budgets and spend caps that cut AI cost per candidate by <b>~79%</b> (₹2.81 to ₹0.60).</li><li>Built React Flow workflow and questionnaire builders with multi-level approvals, SLA tracking and escalations.</li><li>Integrated the legacy HRMS, Active Directory/LDAP, OTP login, FCM push notifications and SQL Server into one recruitment ecosystem, with SSO hand-over into onboarding.</li></ul></div><div class='group'><div class='gname'>Generative AI</div><ul><li>Built <b>voice-AI calling agents</b> (speech-to-text, LLMs and TTS on Sarvam and ElevenLabs) in <b>10 Indian languages + English</b>, with target tracking, escalations and WhatsApp follow-ups, running <b>4,000–5,000 calls per bot</b>.</li><li>Built enterprise <b>RAG</b> assistants and natural-language-to-SQL interfaces for incentive, scheme and sales-data questions, on Claude APIs with a PostgreSQL vector store.</li><li>Built Benefit Illustration engines for <b>70 insurance products</b> and an AI agent that generates new engines from BRDs.</li><li>Built an automated face-swap pipeline that generates personalised AI videos on production servers.</li><li>Led an on-prem AI proof of concept on an <b>NVIDIA GB10</b>: benchmarked vLLM at <b>2,677 tokens/s</b> for 256 concurrent users and ran LLM, Whisper speech, video-generation and face-swap pipelines fully offline.</li><li>Set up the team's AI-assisted development workflow with Claude Code, custom commands and automated checks.</li></ul></div><div class='group'><div class='gname'>Sales Assist 3.0 app and platform <span class='gmeta'>(~60K advisors, Android and iOS)</span></div><ul><li>Led the architecture revamp and legacy migration of Sales Assist 3.0 from React Native 0.65 to 0.77 and React 16 to 18 (Hermes), coordinating vendors and timelines.</li><li>Implemented enterprise-grade mobile security: AES-256-GCM payload encryption with RSA-OAEP, replay protection, Play Integrity attestation, root detection and SSL pinning.</li><li>Built GitLab CI/CD (Docker, fastlane) for signed, tested builds and managed Play Store and App Store releases.</li></ul></div><div class='group'><div class='gname'>Infrastructure and security</div><ul><li>Led infrastructure upgrades across GitLab, PostgreSQL, Elasticsearch, Grafana and nginx on RHEL and Kubernetes.</li><li>Strengthened production security across a 30-server estate: closed <b>65 of 70</b> VAPT findings (all Critical and High), with TLS hardening, WAF go-live tuning and certificate management.</li><li>Improved observability with centralised logging, monitoring and alerting on ELK, Prometheus, Grafana and Loki.</li></ul></div><div class='group'><div class='gname'>HRMS modernisation</div><ul><li>Led the HRMS migration from .NET 4.5 to <b>.NET 10</b> with a mobile-first redesign and automated offer-letter PDFs.</li></ul></div></div><div class='role'><div class='row'><div class='title'>Full Stack Software Engineer</div><div class='dates'>May 2023 – Aug 2025</div></div><p class='stack-line'>Node.js | Express | Microservices | MongoDB | SQL Server | React Native | SSO | LDAP | Docker | Kubernetes | Jenkins</p><p class='context'>Sales Assist 3.0 (~60K users, Android and iOS) and Pre-Agent (~30K users, Android), on ~30 Node.js microservices.</p><ul><li>Took <b>Straight-Through Processing (STP)</b> from pilot to full go-live, with OCR auto-fill and Aadhaar OTP, DigiLocker, NSDL PAN, ITR and EPFO checks, so eligible policies are issued in <b>minutes instead of days or weeks</b>.</li><li>Led the <b>automated underwriting engine</b> that replaced manual checks (Node.js, MongoDB, SQL Server): medical and financial grids, sum-at-risk and rider caps, with results in the sales app before issuance.</li><li>Designed and built <b>SSO</b> across the apps with OTP, MPIN, biometrics, Windows LDAP and device lock.</li><li>Built onboarding APIs: Aadhaar OTP, selfie/video verification, geo-fenced check-in, OTP/MPIN middleware.</li><li>Built the <b>Product Configurator</b>, a web app for business teams to configure insurance products.</li><li>Built microservices logging and monitoring for real-time error detection and stability during year-end peak loads, and tuned MongoDB with indexing, connection pooling and query optimisation.</li><li>Built and maintained containerised Node.js microservices with Docker, Kubernetes and GitLab CI/CD pipelines.</li></ul></div></div><div class='job'><div class='co-line'><span class='co'>Opoyi</span></div><div class='role'><div class='row'><div class='title'>Full Stack Software Engineer</div><div class='dates'>Nov 2021 – Dec 2022</div></div><p class='stack-line'>Python | Django | DRF | React | Next.js | React Native | GraphQL | Elasticsearch | DynamoDB | Google Cloud | AWS</p><ul><li>Developed RESTful APIs with Django REST Framework for an AI-powered newsroom, plus scalable RSS feeds.</li><li>Built and optimised GraphQL queries and mutations powering dynamic React and Next.js front ends.</li><li>Enhanced the React/Next.js news portal's UI/UX with multi-language i18n and 90+ PageSpeed scores.</li><li>Developed cross-platform React Native apps for Android and iOS with mobile, email and Google/Meta login.</li><li>Managed Google Cloud and AWS (EC2) infrastructure for deployments and secure social-login integrations.</li></ul></div></div><div class='job'><div class='co-line'><span class='co'>Akaraah Media</span></div><div class='role'><div class='row'><div class='title'>Junior Software Developer</div><div class='dates'>Oct 2020 – Mar 2021</div></div><p class='stack-line'>WordPress | SEO | Google Analytics | GTmetrix | Digital Marketing | PageSpeed Optimization</p><ul><li>Designed SEO strategies and Google Analytics for WordPress sites, lifting a client from 27th to 3rd in search.</li></ul></div></div></section><section class='sec-education'><h2>Education</h2><div class='edu'><span class='edu-name'>B.Tech, Software Engineering</span><span class='muted'>, UCAM Universidad Católica San Antonio de Murcia</span></div><div class='edu'><span class='edu-name'>BTEC Level 5 HND in Computing (Merit)</span><span class='muted'>, Pearson</span></div></section><script>
+(function () {
+  var PAGE = 210 * 96 / 25.4;
+  var mode = new URLSearchParams(location.search).get("zoom") === "100" ? "100" : "fit";
+  function apply() {
+    var fit = (document.documentElement.clientWidth - 28) / PAGE;
+    document.body.style.zoom = mode === "100" ? 1 : Math.max(0.3, Math.min(1.5, fit));
+  }
+  addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data && e.data.xpZoom) { mode = e.data.xpZoom; apply(); }
+  });
+  addEventListener("resize", apply);
+  apply();
+})();
+</script></body></html>

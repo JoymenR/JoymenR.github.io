@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f5fd1"/>
+      <stop offset=".45" stop-color="#4f8fe6"/>
+      <stop offset=".75" stop-color="#9cc6f2"/>
+      <stop offset="1" stop-color="#c9e1f7"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86c84a"/>
+      <stop offset=".35" stop-color="#5fae2e"/>
+      <stop offset="1" stop-color="#2f7a17"/>
+    </linearGradient>
+    <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d9f3b"/>
+      <stop offset="1" stop-color="#346f1f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".42" cy=".5" r=".6">
+      <stop offset="0" stop-color="#d9f07a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#d9f07a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g fill="#fff" filter="url(#soft)">
+    <ellipse cx="300" cy="190" rx="230" ry="42" opacity=".7"/>
+    <ellipse cx="430" cy="160" rx="140" ry="38" opacity=".55"/>
+    <ellipse cx="1010" cy="250" rx="260" ry="46" opacity=".6"/>
+    <ellipse cx="1180" cy="215" rx="150" ry="40" opacity=".5"/>
+    <ellipse cx="1450" cy="120" rx="160" ry="30" opacity=".45"/>
+    <ellipse cx="720" cy="380" rx="300" ry="34" opacity=".35"/>
+  </g>
+  <path d="M0 700 C 260 640 520 610 820 640 C 1080 665 1330 640 1600 600 L1600 1000 L0 1000 Z" fill="url(#hill-back)"/>
+  <path d="M0 760 C 220 640 520 560 820 590 C 1100 618 1360 700 1600 740 L1600 1000 L0 1000 Z" fill="url(#hill)"/>
+  <path d="M0 760 C 220 640 520 560 820 590 C 1100 618 1360 700 1600 740 L1600 1000 L0 1000 Z" fill="url(#glow)"/>
+</svg>
