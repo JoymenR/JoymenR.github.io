@@ -287,12 +287,3 @@ const GREETINGS = [
     }, 120);
   });
 })();
-
-// Projects: the title row is a button that shows or hides the details below the tags.
-// Closed panels are hidden by CSS only when the "js" class is set, so without script they all show.
-for (const toggle of document.querySelectorAll(".proj-toggle")) {
-  toggle.addEventListener("click", () => {
-    const open = toggle.closest(".proj").classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(open));
-  });
-}

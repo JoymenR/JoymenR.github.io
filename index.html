@@ -3,7 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.className = "js";</script>
+  <script>
+    document.documentElement.className = "js";
+    // The project + buttons live here, with the "js" class that hides closed panels, so they
+    // keep working even if site.js (the hero) fails to load or throws.
+    document.addEventListener("click", (e) => {
+      const toggle = e.target.closest && e.target.closest(".proj-toggle");
+      if (!toggle) return;
+      const open = toggle.closest(".proj").classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  </script>
   <title>Joymen Rebello | Full-Stack &amp; AI Engineer</title>
   <meta name="description" content="Joymen Rebello is a full-stack and AI engineer in Mumbai. He builds voice-AI agents that speak 11 languages, RAG assistants and the platforms behind them.">
   <link rel="canonical" href="https://joymenr.github.io/">
