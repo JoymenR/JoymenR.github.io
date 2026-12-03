@@ -247,6 +247,7 @@ a { color: var(--link); }
   padding: 16px 20px 20px; background: var(--paper) !important; font-size: 13px; line-height: 1.5;
 }
 .project .pitch { margin: 0 0 10px; font-size: 14px; }
+.project .proof { margin: 0 0 10px; font-weight: bold; }
 .project h3 {
   margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d5ddef;
   color: var(--slide-band); font: bold 13px var(--title-font);
