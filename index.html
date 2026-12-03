@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className = "js";</script>
   <title>Joymen Rebello | Full-Stack &amp; AI Engineer</title>
   <meta name="description" content="Joymen Rebello is a full-stack and AI engineer in Mumbai. He builds voice-AI agents that speak 11 languages, RAG assistants and the platforms behind them.">
   <link rel="canonical" href="https://joymenr.github.io/">
@@ -59,8 +60,22 @@
     <div class="voice">
       <p class="voice-word" aria-hidden="true"><span id="voice-word" lang="hi">नमस्ते</span></p>
       <canvas class="voice-wave" id="voice-wave" aria-hidden="true"></canvas>
-      <div class="voice-langs" role="group" aria-labelledby="voice-caption">
+      <div class="voice-head">
         <p class="voice-caption" id="voice-caption">Hello in the 11 languages my voice agents speak.</p>
+        <button type="button" class="voice-toggle" aria-label="Pause the greetings">Pause</button>
+      </div>
+      <div class="voice-langs" role="group" aria-labelledby="voice-caption">
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="hi" aria-pressed="true">Hindi</button>
+        <button type="button" data-lang="mr" aria-pressed="false">Marathi</button>
+        <button type="button" data-lang="bn" aria-pressed="false">Bengali</button>
+        <button type="button" data-lang="gu" aria-pressed="false">Gujarati</button>
+        <button type="button" data-lang="pa" aria-pressed="false">Punjabi</button>
+        <button type="button" data-lang="or" aria-pressed="false">Odia</button>
+        <button type="button" data-lang="ta" aria-pressed="false">Tamil</button>
+        <button type="button" data-lang="te" aria-pressed="false">Telugu</button>
+        <button type="button" data-lang="kn" aria-pressed="false">Kannada</button>
+        <button type="button" data-lang="ml" aria-pressed="false">Malayalam</button>
       </div>
     </div>
 
@@ -107,7 +122,7 @@
 
         <li class="work-item" data-layers="apps services platform">
           <h3>Sales Assist 3.0</h3>
-          <p>The sales app used by <strong>~60K insurance advisors</strong> on Android and iOS. I led its architecture revamp to React Native 0.77, designed its SSO (OTP, MPIN, biometrics, Windows LDAP and device lock) and hardened it with root detection, SSL pinning, payload encryption and Play Integrity.</p>
+          <p>The sales app used by <strong>~60K insurance advisors</strong> on Android and iOS. I led its architecture revamp to React Native 0.77, designed and built its SSO (OTP, MPIN, biometrics, Windows LDAP and device lock) and hardened it with root detection, SSL pinning, payload encryption and Play Integrity.</p>
           <p class="stack">React Native, Node.js microservices, MongoDB, SQL Server, GitLab CI/CD, Docker, Kubernetes, fastlane</p>
           <div class="layers" role="img" aria-label="Layers built: apps, services and platform">
             <span class="l l-apps">Apps</span><span class="l l-services">Services</span><span class="l l-ai">AI</span><span class="l l-platform">Platform</span>

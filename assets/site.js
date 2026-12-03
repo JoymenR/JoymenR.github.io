@@ -14,15 +14,16 @@ const GREETINGS = [
   { lang: "ml", name: "Malayalam", word: "നമസ്കാരം" },
 ];
 
-document.documentElement.classList.replace("no-js", "js");
-
 // The hero "speaks" each greeting: a waveform plays while the word wipes in,
 // like speech turning into text. Language buttons replay any of them.
+// (index.html sets the "js" class inline and holds the buttons, so nothing shifts on load.)
 (() => {
+  const stage = document.querySelector(".voice");
   const word = document.getElementById("voice-word");
   const canvas = document.getElementById("voice-wave");
-  const group = document.querySelector(".voice-langs");
-  if (!word || !canvas || !group) return;
+  const toggle = document.querySelector(".voice-toggle");
+  const buttons = [...document.querySelectorAll(".voice-langs button[data-lang]")];
+  if (!stage || !word || !canvas || !toggle || !buttons.length) return;
 
   const ctx = canvas.getContext("2d");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,33 +43,24 @@ document.documentElement.classList.replace("no-js", "js");
   let paused = false;
   let inView = true;
   let ready = false;
-  const buttons = [];
 
   // Pause control: the greetings cycle on their own, so they must be stoppable.
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "voice-toggle";
+  // (CSS hides it under reduced motion, where nothing plays.)
   toggle.addEventListener("click", () => {
     paused = !paused;
     label();
     if (paused) stop();
     else start();
   });
-  group.querySelector(".voice-caption").append(toggle);
 
-  GREETINGS.forEach((g, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = g.name;
-    b.addEventListener("click", () => play(i));
-    group.append(b);
-    buttons.push(b);
+  buttons.forEach((b) => {
+    const i = GREETINGS.findIndex((g) => g.lang === b.dataset.lang);
+    if (i >= 0) b.addEventListener("click", () => play(i));
   });
 
   function label() {
     toggle.textContent = paused ? "Play" : "Pause";
     toggle.setAttribute("aria-label", paused ? "Play the greetings" : "Pause the greetings");
-    toggle.hidden = still.matches;
   }
 
   // Deterministic pseudo-random numbers, so each word always gets the same waveform.
@@ -161,7 +153,7 @@ document.documentElement.classList.replace("no-js", "js");
     const g = GREETINGS[i];
     word.textContent = g.word;
     word.lang = g.lang;
-    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === g.lang)));
     size();
   }
 
@@ -237,23 +229,43 @@ document.documentElement.classList.replace("no-js", "js");
   show(index);
   draw(1, 0, 1, "still");
 
-  // Start once every greeting's font has loaded, so no word flashes in a fallback font.
+  // Start cycling once every greeting's font has loaded (so no word flashes in a fallback
+  // font), or after 3 s whatever happens. A failed font request still counts as "done".
   const fonts = document.fonts && document.fonts.load
-    ? Promise.all(GREETINGS.map((g) => document.fonts.load('600 64px Anek, "Anek Indic"', g.word)))
+    ? Promise.all(GREETINGS.map((g) => document.fonts.load('600 64px Anek, "Anek Indic"', g.word))).catch(() => {})
     : Promise.resolve();
-  Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]).then(() => {
+
+  function begin() {
+    if (ready) return;
     ready = true;
+    if (frame) {
+      // A language was picked before this point: let its animation finish untouched.
+      size();
+      return;
+    }
     show(index);
     draw(1, 0, 1, "still");
     phase = "hold";
     start();
-  });
+  }
 
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  fonts.then(() => {
+    if (!ready) begin();
+    else {
+      // The fonts arrived after the 3 s fallback: re-measure the word in Anek.
+      size();
+      if (!frame) draw(1, 0, 1, "still");
+    }
+  });
+  setTimeout(begin, 3000);
+
+  // Watch the whole hero (word, waveform and buttons), not just the waveform, and act
+  // on the latest change only.
+  new IntersectionObserver((entries) => {
+    inView = entries[entries.length - 1].isIntersecting;
     if (inView) start();
     else stop();
-  }).observe(canvas);
+  }).observe(stage);
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();

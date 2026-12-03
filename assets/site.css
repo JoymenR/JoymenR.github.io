@@ -11,9 +11,22 @@
   --muted: #4f6567;
   --mist: #a8c3c1;
   --line: #cad7d4;
+  --amber: #b07a00; /* turmeric darkened to 3.3:1 on paper, for graphics there */
   --gutter: clamp(20px, 5vw, 64px);
   --wide: 116%;
   --narrow: 92%;
+}
+
+/* Shown until Anek arrives: Arial scaled to Anek's width and vertical metrics, so lines
+   don't re-wrap or jump when the real font swaps in. Values measured on this page's copy
+   in Chrome (Anek is ~8% narrower than Arial; ascent 90%, descent 20% of the em). */
+@font-face {
+  font-family: "Anek Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Helvetica"), local("Roboto");
+  size-adjust: 91.95%;
+  ascent-override: 97.88%;
+  descent-override: 21.75%;
+  line-gap-override: 0%;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -28,7 +41,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Anek", "Anek Indic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Anek", "Anek Indic", "Anek Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1.0625rem;
   font-weight: 430;
   line-height: 1.55;
@@ -96,16 +109,30 @@ a:hover { text-decoration-thickness: 2px; }
 .voice-wave { display: block; width: min(100%, 760px); height: clamp(56px, 8vw, 84px); }
 .no-js .voice-wave { display: none; }
 
-.voice-langs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 16px;
-  max-width: 760px;
-  margin-top: 14px;
+/* The controls are in the HTML (not built by script) so nothing shifts when site.js runs. */
+.voice-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; max-width: 760px; margin-top: 14px; }
+.voice-caption { margin: 0; color: var(--mist); font-size: 0.95rem; }
+
+.voice-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(168, 195, 193, 0.6);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-.voice-caption { flex-basis: 100%; margin: 0 0 2px; color: var(--mist); font-size: 0.95rem; }
+.voice-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; max-width: 760px; margin-top: 4px; }
+
+/* Without script the controls do nothing; with reduced motion nothing plays, so no Pause. */
+.no-js .voice-toggle, .no-js .voice-langs { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-toggle { display: none; }
+}
 
 .voice-langs button {
   padding: 6px 0;
@@ -119,15 +146,6 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .voice-langs button:hover { color: var(--paper); }
 .voice-langs button[aria-pressed="true"] { color: var(--paper); border-bottom-color: var(--turmeric); }
-
-.voice-caption .voice-toggle {
-  margin-left: 6px;
-  padding: 0;
-  color: var(--paper);
-  text-decoration: underline;
-  text-decoration-color: rgba(168, 195, 193, 0.6);
-  text-underline-offset: 0.2em;
-}
 
 .intro { padding-block: clamp(36px, 7vh, 80px) clamp(56px, 10vh, 112px); }
 
@@ -161,12 +179,12 @@ a:hover { text-decoration-thickness: 2px; }
 
 .work-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
 
-/* The layer chart sits right after the text, not at the far edge, so it reads as part of the project. */
+/* The layer strip sits right after the text, not at the far edge, so it reads as part of the project. */
 .work-item {
   display: grid;
-  grid-template-columns: minmax(0, 44rem) 12rem;
+  grid-template-columns: minmax(0, 44rem) 16rem;
   justify-content: start;
-  column-gap: clamp(32px, 7vw, 112px);
+  column-gap: clamp(32px, 6vw, 96px);
   padding-block: clamp(24px, 3.5vw, 36px);
   border-top: 1px solid var(--line);
 }
@@ -176,37 +194,41 @@ a:hover { text-decoration-thickness: 2px; }
 .work-item p { max-width: 64ch; margin: 10px 0 0; }
 .work-item .stack { color: var(--muted); font-size: 0.94rem; font-stretch: var(--narrow); }
 
-/* The four-layer strip: a label and a bar per layer. */
+/* The layer strip: one row of four cells, each a label over a segment. A built layer is a
+   solid segment; the rest are empty dashed slots. (Stacked label-and-bar rows read as skill bars.) */
 .layers {
   grid-column: 2;
   grid-row: 1 / span 3;
   align-self: start;
   display: grid;
-  gap: 7px;
-  padding-top: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
   font-size: 0.82rem;
   font-stretch: var(--narrow);
 }
 
-.l { display: grid; grid-template-columns: 4.6em 1fr; align-items: center; color: var(--muted); }
-.l::after { content: ""; height: 0; border-top: 2px dotted #9fb3b1; transform-origin: left center; }
+.l { --fill: transparent; --edge: #758c8a; display: grid; gap: 6px; color: var(--muted); }
+.work-item:is(:hover, :focus-within) .l { --lit: var(--amber); }
 
 .work-item[data-layers~="apps"] .l-apps,
 .work-item[data-layers~="services"] .l-services,
 .work-item[data-layers~="ai"] .l-ai,
-.work-item[data-layers~="platform"] .l-platform { color: var(--ink); font-weight: 600; }
-
-.work-item[data-layers~="apps"] .l-apps::after,
-.work-item[data-layers~="services"] .l-services::after,
-.work-item[data-layers~="ai"] .l-ai::after,
-.work-item[data-layers~="platform"] .l-platform::after {
-  height: 6px;
-  border: 0;
-  border-radius: 3px;
-  background: var(--petrol);
+.work-item[data-layers~="platform"] .l-platform {
+  --fill: var(--lit, var(--petrol));
+  --edge: transparent;
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.work-item:is(:hover, :focus-within) .l::after { background-color: var(--turmeric); }
+.l::after {
+  content: "";
+  height: 6px;
+  border: 1.5px dashed var(--edge);
+  border-radius: 3px;
+  background: var(--fill);
+  transform-origin: left center;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .work-item:is(:hover, :focus-within) .l::after { animation: fill 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -277,14 +299,7 @@ a:hover { text-decoration-thickness: 2px; }
   .wide-only { display: none; }
 
   .work-item { grid-template-columns: minmax(0, 1fr); }
-  .layers {
-    grid-column: 1;
-    grid-row: auto;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .l { grid-template-columns: 1fr; gap: 5px; }
+  .layers { grid-column: 1; grid-row: auto; max-width: 22rem; margin-top: 16px; padding-top: 0; }
 
   .timeline li, .stack-list { grid-template-columns: minmax(0, 1fr); }
   .stack-list dd { margin-bottom: 10px; }
