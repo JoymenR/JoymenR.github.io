@@ -404,7 +404,7 @@
   }
   function printResume() {
     try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-    catch (err) { XP.navigate("../Joymen_Rebello_Resume.pdf"); }
+    catch (err) { XP.navigate("Joymen_Rebello_Resume.pdf"); }
   }
 
   /* ---------- contact ---------- */

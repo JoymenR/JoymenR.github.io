@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    document.documentElement.className = "js";
+    // The project + buttons live here, with the "js" class that hides closed panels, so they
+    // keep working even if site.js (the hero) fails to load or throws.
+    document.addEventListener("click", (e) => {
+      const toggle = e.target.closest && e.target.closest(".proj-toggle");
+      if (!toggle) return;
+      const open = toggle.closest(".proj").classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  </script>
+  <title>Joymen Rebello | Full-Stack &amp; AI Engineer</title>
+  <meta name="description" content="Joymen Rebello is a full-stack and AI engineer in Mumbai. He builds voice-AI agents that speak 11 languages, RAG assistants and the platforms behind them.">
+  <link rel="canonical" href="https://joymenr.github.io/classic/">
+  <meta name="theme-color" content="#0C172D">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://joymenr.github.io/classic/">
+  <meta property="og:title" content="Joymen Rebello | Full-Stack & AI Engineer">
+  <meta property="og:description" content="I build AI products that go live, from multilingual voice agents to the full-stack platforms behind them.">
+  <meta property="og:image" content="https://joymenr.github.io/classic/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Joymen Rebello, full-stack and AI engineer. Hello in 11 languages over a voice waveform.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/anek-deva.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Joymen Rebello",
+    "jobTitle": "Technical Manager",
+    "description": "Full-stack and AI engineer",
+    "worksFor": { "@type": "Organization", "name": "IndusInd Nippon Life Insurance" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Mumbai", "addressCountry": "IN" },
+    "email": "mailto:rjoymen@gmail.com",
+    "url": "https://joymenr.github.io/",
+    "sameAs": ["https://www.linkedin.com/in/joymen-rebello/"]
+  }
+  </script>
+</head>
+<body id="top">
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="top" aria-label="Main">
+      <a class="wordmark" href="#top">Joymen Rebello</a>
+      <ul>
+        <li class="wide-only"><a href="#projects">Projects</a></li>
+        <li class="wide-only"><a href="#experience">Experience</a></li>
+        <li class="wide-only"><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="../Joymen_Rebello_Resume.pdf">Résumé</a></li>
+      </ul>
+    </nav>
+
+    <div class="voice">
+      <p class="voice-word" aria-hidden="true"><span id="voice-word" lang="hi">नमस्ते</span></p>
+      <canvas class="voice-wave" id="voice-wave" aria-hidden="true"></canvas>
+      <div class="voice-head">
+        <p class="voice-caption" id="voice-caption">Hello in the 11 languages my voice agents speak.</p>
+        <button type="button" class="voice-toggle" aria-label="Pause the greetings">Pause</button>
+      </div>
+      <div class="voice-langs" role="group" aria-labelledby="voice-caption">
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-lang="hi" aria-pressed="true">Hindi</button>
+        <button type="button" data-lang="mr" aria-pressed="false">Marathi</button>
+        <button type="button" data-lang="bn" aria-pressed="false">Bengali</button>
+        <button type="button" data-lang="gu" aria-pressed="false">Gujarati</button>
+        <button type="button" data-lang="pa" aria-pressed="false">Punjabi</button>
+        <button type="button" data-lang="or" aria-pressed="false">Odia</button>
+        <button type="button" data-lang="ta" aria-pressed="false">Tamil</button>
+        <button type="button" data-lang="te" aria-pressed="false">Telugu</button>
+        <button type="button" data-lang="kn" aria-pressed="false">Kannada</button>
+        <button type="button" data-lang="ml" aria-pressed="false">Malayalam</button>
+      </div>
+    </div>
+
+    <div class="intro">
+      <h1>I build AI products that go live, from multilingual voice agents to the full-stack platforms behind them.</h1>
+      <p>Full-stack and AI engineer in Mumbai, with 5+ years across microservices, web and mobile apps and generative AI. Technical Manager at IndusInd Nippon Life Insurance (formerly Reliance Nippon Life Insurance).</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="sec" id="projects" aria-labelledby="projects-title">
+    <div class="wrap sec-grid">
+      <header class="sec-head">
+        <h2 id="projects-title">Projects</h2>
+        <p>What I built, what it runs on and what changed. Press + on a project for the details.</p>
+      </header>
+
+      <div class="sec-body">
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-h2j">Hire2Join hiring platform<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">A 12-module, mobile-first hiring platform I built on my own in <strong>13 weeks</strong>, for 3,000+ hires a month. OCR and Claude turn each CV into a candidate profile in <strong>17–21 seconds</strong>.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>LLM</li><li>Claude API</li><li>OCR</li><li>Prompt engineering</li><li>Next.js</li><li>NestJS</li><li>PostgreSQL</li><li>Prisma</li>
+          </ul>
+          <div class="proj-more" id="p-h2j">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>OCR and Claude build candidate profiles from PDFs, scans and photos.</li>
+                <li>Recruiter summaries of strengths, gaps and red flags from each CV and the candidate's answers, with a confidence score to guide the hiring decision.</li>
+                <li>The LLM layer: tuned system prompts, temperature and structured JSON outputs, plus prompt caching, thinking budgets and spend caps.</li>
+                <li>React Flow workflow and questionnaire builders with multi-level approvals, SLA tracking and escalations.</li>
+                <li>Integrations with the legacy HRMS, Active Directory/LDAP, OTP login, FCM push notifications and SQL Server, with SSO hand-over into onboarding.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li>CV extraction down from 55–130 s to <strong>17–21 s</strong></li>
+                <li>AI cost per candidate down from ₹2.81 to <strong>₹0.60</strong>, about 79% less</li>
+                <li>From BRD to production in 13 weeks, as the only engineer</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-voice">Voice-AI calling agents<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">Calling agents that speak 10 Indian languages and English. They track sales targets, escalate to managers and follow up on WhatsApp, and each bot runs <strong>4,000–5,000 calls</strong>.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>LLM</li><li>Speech-to-text</li><li>Text-to-speech</li><li>Sarvam AI</li><li>ElevenLabs</li><li>Chatterbox</li><li>WhatsApp</li>
+          </ul>
+          <div class="proj-more" id="p-voice">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>A speech pipeline: Sarvam speech-to-text and LLMs, with ElevenLabs and Chatterbox voices.</li>
+                <li>Sales-target tracking and escalation to managers.</li>
+                <li>WhatsApp and push follow-ups, and SSO into the sales app.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li>Live with the insurance field sales force</li>
+                <li><strong>4,000–5,000 calls</strong> per bot</li>
+                <li>10 Indian languages and English</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-rag">RAG and text-to-SQL assistants<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">Assistants that answer incentive, scheme and sales-data questions in plain language, built on Claude APIs with PostgreSQL as the vector store.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>LLM</li><li>Claude API</li><li>RAG</li><li>Text-to-SQL</li><li>Vector search</li><li>PostgreSQL</li>
+          </ul>
+          <div class="proj-more" id="p-rag">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>RAG assistants for incentive and scheme questions.</li>
+                <li>Natural-language-to-SQL interfaces over sales data.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>How it shipped</h4>
+              <ul>
+                <li>From BRD through UAT and user validation to production</li>
+                <li>Versioned prompts, automated test suites and guarded deployments</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-stp">Straight-Through Processing and underwriting<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">I took STP from pilot to full go-live and automated the <strong>underwriting rule systems</strong> that were handled manually, so eligible insurance policies are issued in <strong>minutes instead of days or weeks</strong>.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>Underwriting rules</li><li>OCR</li><li>Aadhaar OTP</li><li>DigiLocker</li><li>NSDL PAN</li><li>ITR</li><li>EPFO</li><li>Node.js</li><li>MongoDB</li><li>SQL Server</li><li>React Native</li>
+          </ul>
+          <div class="proj-more" id="p-stp">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>OCR fills in the proposal form from the customer's documents.</li>
+                <li>Aadhaar OTP, DigiLocker, NSDL PAN, ITR and EPFO checks run automatically, in the sales app and its Node.js services.</li>
+                <li>Automated underwriting rule systems that were previously handled manually.</li>
+                <li>The move from a pilot to full go-live.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li>Eligible policies issued in <strong>minutes instead of days or weeks</strong></li>
+                <li>Better underwriting accuracy and shorter turnaround times</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-sales">Sales Assist 3.0<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">The sales app used by <strong>~60K insurance advisors</strong> on Android and iOS. I led its architecture revamp to React Native 0.77 and designed and built its SSO.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>React Native</li><li>Node.js</li><li>Microservices</li><li>MongoDB</li><li>SQL Server</li><li>SSO and LDAP</li><li>AES-256-GCM</li><li>GitLab CI/CD</li>
+          </ul>
+          <div class="proj-more" id="p-sales">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>The legacy migration from React Native 0.65 to 0.77 and React 16 to 18 (Hermes), coordinating vendors and timelines.</li>
+                <li>SSO across the apps with OTP, MPIN, biometrics, Windows LDAP and device lock.</li>
+                <li>Enterprise-grade mobile security: AES-256-GCM payload encryption with RSA-OAEP, replay protection, Play Integrity, root detection and SSL pinning.</li>
+                <li>A GitLab CI/CD pipeline (Docker, fastlane) for signed builds, automated tests and Play Store and App Store releases.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li>Used by <strong>~60K advisors</strong> on Android and iOS</li>
+                <li>Backed by about 30 Node.js microservices</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-gb10">On-prem AI proof of concept<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">An experiment in running AI fully offline on an NVIDIA GB10: I benchmarked vLLM at <strong>2,677 tokens/s</strong> for 256 concurrent users.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>NVIDIA GB10</li><li>vLLM</li><li>Ollama</li><li>Whisper</li><li>ComfyUI</li><li>Python</li>
+          </ul>
+          <div class="proj-more" id="p-gb10">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>Load tests of vLLM serving for 256 concurrent users.</li>
+                <li>LLM (Ollama, vLLM), Whisper speech-to-text, ComfyUI video-generation and face-swap pipelines, all running on the device.</li>
+                <li>The cost and data-protection case for management.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li><strong>2,677 tokens/s</strong> for 256 concurrent users</li>
+                <li>Every pipeline ran fully offline</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj">
+          <h3><button type="button" class="proj-toggle" aria-expanded="false" aria-controls="p-infra">Infrastructure and security<span class="pm" aria-hidden="true"></span></button></h3>
+          <p class="pitch">Across a 30-server RHEL and Kubernetes estate I closed <strong>65 of 70</strong> VAPT findings, including every Critical and High.</p>
+          <ul class="tags" aria-label="Skills and tools">
+            <li>Kubernetes</li><li>RHEL</li><li>GitLab</li><li>PostgreSQL</li><li>Elasticsearch</li><li>Grafana</li><li>Prometheus</li><li>nginx</li><li>VAPT</li>
+          </ul>
+          <div class="proj-more" id="p-infra">
+            <div>
+              <h4>What I built</h4>
+              <ul>
+                <li>Upgrades across GitLab, PostgreSQL, Elasticsearch, Grafana and nginx on RHEL and Kubernetes.</li>
+                <li>TLS hardening, WAF go-live tuning and certificate management.</li>
+                <li>Centralised logging, monitoring, performance profiling and automated alerting on ELK, Prometheus, Grafana and Loki.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Results</h4>
+              <ul>
+                <li><strong>65 of 70</strong> VAPT findings closed</li>
+                <li>Every Critical and High finding fixed</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <p class="also">I also built Benefit Illustration engines for 70 insurance products, with an AI agent that generates new ones from BRDs; a pipeline that makes personalised AI videos; and the Product Configurator for business teams. I led the HRMS migration from .NET 4.5 to .NET 10.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="experience" aria-labelledby="experience-title">
+    <div class="wrap sec-grid">
+      <header class="sec-head">
+        <h2 id="experience-title">Experience</h2>
+        <p>5+ years: four roles at three companies.</p>
+      </header>
+
+      <div class="sec-body">
+        <div class="co">
+          <h3 class="co-name">IndusInd Nippon Life Insurance <span>(formerly Reliance Nippon Life Insurance)</span></h3>
+          <ol class="roles">
+            <li class="role">
+              <div class="role-head"><h4>Technical Manager</h4><p class="when">Sep 2025 – now</p></div>
+              <p>Voice-AI agents, RAG assistants and a hiring platform built from scratch, plus the Sales Assist app platform, infrastructure and security.</p>
+            </li>
+            <li class="role">
+              <div class="role-head"><h4>Full Stack Software Engineer</h4><p class="when">May 2023 – Aug 2025</p></div>
+              <p>The Node.js microservices behind Sales Assist 3.0 (~60K users) and Pre-Agent (~30K users): SSO, straight-through processing, onboarding APIs and CI/CD.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="co">
+          <h3 class="co-name">Opoyi</h3>
+          <ol class="roles">
+            <li class="role">
+              <div class="role-head"><h4>Full Stack Software Engineer</h4><p class="when">Nov 2021 – Dec 2022</p></div>
+              <p>Django REST and GraphQL APIs, a Next.js news portal and React Native apps for an AI-powered newsroom.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="co">
+          <h3 class="co-name">Akaraah Media</h3>
+          <ol class="roles">
+            <li class="role">
+              <div class="role-head"><h4>Junior Software Developer</h4><p class="when">Oct 2020 – Mar 2021</p></div>
+              <p>WordPress sites, SEO and Google Analytics. Took a client from 27th to 3rd in search.</p>
+            </li>
+          </ol>
+        </div>
+
+        <p class="edu">B.Tech in Software Engineering, UCAM Universidad Católica San Antonio de Murcia. BTEC Level 5 HND in Computing (Merit), Pearson.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="skills" aria-labelledby="skills-title">
+    <div class="wrap sec-grid">
+      <header class="sec-head">
+        <h2 id="skills-title">Skills</h2>
+        <p>What I work with, grouped by where it sits in a product.</p>
+      </header>
+
+      <dl class="skills sec-body">
+        <dt>AI and ML</dt>
+        <dd><ul class="tags"><li>LLMs</li><li>AI agents</li><li>Voice AI</li><li>Speech-to-text</li><li>Text-to-speech</li><li>RAG</li><li>Vector search</li><li>Text-to-SQL</li><li>Claude API</li><li>Prompt engineering</li><li>OCR</li><li>vLLM</li></ul></dd>
+        <dt>Backend</dt>
+        <dd><ul class="tags"><li>Node.js</li><li>NestJS</li><li>Express</li><li>Python</li><li>FastAPI</li><li>Django</li><li>REST</li><li>GraphQL</li><li>Microservices</li></ul></dd>
+        <dt>Web and mobile</dt>
+        <dd><ul class="tags"><li>React</li><li>Next.js</li><li>React Native</li><li>Android and iOS</li><li>TypeScript</li><li>Tailwind CSS</li><li>PWA</li></ul></dd>
+        <dt>Data</dt>
+        <dd><ul class="tags"><li>PostgreSQL</li><li>MongoDB</li><li>Redis</li><li>SQL Server</li><li>Elasticsearch</li></ul></dd>
+        <dt>Cloud and DevOps</dt>
+        <dd><ul class="tags"><li>Docker</li><li>Kubernetes</li><li>GitLab CI/CD</li><li>AWS</li><li>Google Cloud</li><li>RHEL</li><li>nginx</li><li>ELK</li><li>Prometheus</li><li>Grafana</li></ul></dd>
+        <dt>Security</dt>
+        <dd><ul class="tags"><li>SSO</li><li>JWT</li><li>OAuth</li><li>LDAP</li><li>AES-256-GCM</li><li>TLS</li><li>VAPT remediation</li><li>Root detection</li><li>SSL pinning</li></ul></dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap sec-grid">
+    <header class="sec-head">
+      <h2 id="contact-title">Contact</h2>
+      <p>Email is the quickest way to reach me.</p>
+    </header>
+    <div class="sec-body">
+      <a class="email" href="mailto:rjoymen@gmail.com">rjoymen@gmail.com</a>
+      <ul class="contact-links">
+        <li><a href="https://www.linkedin.com/in/joymen-rebello/">LinkedIn</a></li>
+        <li><a href="../Joymen_Rebello_Resume.pdf">Résumé (PDF)</a></li>
+        <li><a href="../">Desktop version</a></li>
+      </ul>
+      <p class="fine">Joymen Rebello, Mumbai. Set in Anek by Ek Type.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
