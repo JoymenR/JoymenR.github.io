@@ -205,7 +205,7 @@
         w.addEventListener("animationend", done);
         setTimeout(done, 260);
       }
-      emit("xp:open", { id: id });
+      emit("xp:open", { id: id, auto: !opener }); // auto: the desktop opened it itself, no visitor did
     }
     focusWindow(id, true);
   }
@@ -392,6 +392,14 @@
       if (e.key !== "Escape") return;
       if (!startMenu.hidden) closeStart(true); else closeWindow("win-resume");
     });
+    // its link clicks never reach this page: pass them on as xp:link (analytics.js counts them)
+    function linkOut(e) {
+      if (e.type === "auxclick" && e.button !== 1) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (a) emit("xp:link", { href: a.href, text: a.textContent, from: title(frame.closest(".win")) });
+    }
+    fd.addEventListener("click", linkOut);
+    fd.addEventListener("auxclick", linkOut);
   }
   if (frame) {
     frame.addEventListener("load", function () { checkFrame(); wireFrame(); });
@@ -403,6 +411,7 @@
     });
   }
   function printResume() {
+    emit("xp:print");
     try { frame.contentWindow.focus(); frame.contentWindow.print(); }
     catch (err) { XP.navigate("Joymen_Rebello_Resume.pdf"); }
   }
@@ -411,6 +420,7 @@
   function sendMail() {
     var subject = $("#mail-subject").value.trim() || "Hello from your portfolio";
     var body = $("#mail-body").value;
+    emit("xp:mail");
     XP.navigate("mailto:rjoymen@gmail.com?subject=" + encodeURIComponent(subject) +
       (body ? "&body=" + encodeURIComponent(body) : ""));
   }
@@ -527,6 +537,7 @@
   };
   function skipIntro() {
     if (state !== "boot" && state !== "login" && state !== "welcome") return false;
+    emit("xp:skip", { step: state });
     arriveDesktop(false);
     return true;
   }
@@ -573,7 +584,7 @@
     count -= 1;
     if (count <= 0) {
       hideBalloon();
-      if (XP.startShow) XP.startShow();
+      if (XP.startShow) XP.startShow("countdown");
       return;
     }
     setCount(count);
@@ -601,7 +612,7 @@
     if (!b) return;
     var now = b.getAttribute("data-balloon") === "now";
     hideBalloon();
-    if (now && XP.startShow) XP.startShow();
+    if (now && XP.startShow) XP.startShow("dialog");
   });
   escapers.push(function () {
     if (balloon.hidden) return false;
@@ -695,7 +706,8 @@
     clearTimeout(uiTimer);
     uiTimer = setTimeout(function () { show.classList.remove("show-ui"); }, 2600);
   }
-  function startShow(from) {
+  // trigger: what started it (desktop, start_menu, window, dialog or countdown), reported in xp:show
+  function startShow(from, trigger) {
     if (state === "boot" || state === "welcome") cancelTag("intro");
     hideBalloon();
     closeStart(false);
@@ -707,6 +719,7 @@
     go(from || 0);
     show.focus({ preventScroll: true });
     flashUi();
+    emit("xp:show", { action: "start", trigger: trigger || "other" });
   }
   function finish() {
     if (advance) advance.cancel();
@@ -714,8 +727,10 @@
     cancelTag("show");
     setState("end");
     endScreen.focus({ preventScroll: true });
+    emit("xp:show", { action: "complete", of: slides.length });
   }
   function endShow(silent) {
+    var leftOn = state === "show" && cur >= 0 ? cur + 1 : 0; // closed before the end screen: on which slide
     if (advance) advance.cancel();
     advance = null;
     held = null;
@@ -730,12 +745,13 @@
     if (showFullscreen && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen().catch(function () {});
     showFullscreen = false;
     setState("desktop");
+    if (leftOn) emit("xp:show", { action: "exit", slide: leftOn, of: slides.length });
     if (!silent) {
       var w = topWindow();
       if (w) focusWindow(w.id, true); else { var first = $(".icon"); if (first) first.focus({ preventScroll: true }); }
     }
   }
-  XP.startShow = function () { startShow(0); };
+  XP.startShow = function (trigger) { startShow(0, trigger); };
   XP.show = {
     index: -1,
     go: function (n) { go(n); },
@@ -744,7 +760,9 @@
     toggle: function () { setUserPaused(!userPaused); },
     end: endShow
   };
-  actions.show = function () { startShow(0); };
+  actions.show = function (el) {
+    startShow(0, el.closest("#start-menu") ? "start_menu" : el.closest(".win") ? "window" : "desktop");
+  };
 
   // controls, clicks and keys
   show.addEventListener("click", function (e) {
